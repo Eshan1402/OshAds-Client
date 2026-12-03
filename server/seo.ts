@@ -161,12 +161,16 @@ export function renderPage(indexHtml: string, page: Page) {
     `<meta property="og:image" content="${esc(page.image ?? `${SITE}/og-image.png`)}" />`,
     page.image ? '' : '<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />',
     ...page.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
+    // The crawler copy stays in the HTML but out of sight while the app loads (React replaces it on mount);
+    // it's the same content the app shows. Without JavaScript it is shown as a plain page.
+    '<style>.crawl-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>',
+    '<noscript><style>.crawl-copy{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;padding:24px}</style></noscript>',
   ].filter(Boolean)
   return indexHtml
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(page.description)}" />`)
     .replace('</head>', `    ${head.join('\n    ')}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root"><main><h1>${esc(page.h1)}</h1>${page.body}</main></div>`)
+    .replace('<div id="root"></div>', `<div id="root"><main class="crawl-copy"><h1>${esc(page.h1)}</h1>${page.body}</main></div>`)
 }
 
 /** /llms.txt: a plain map of the site for AI assistants (https://llmstxt.org). */

@@ -14,7 +14,8 @@ test('each page gets its own status, title, heading and canonical', () => {
   assert.equal(a.h1, app.name)
   const html = renderPage(shell, a)
   assert.match(html, new RegExp(`<link rel="canonical" href="https://[^"]+/app/${app.slug}"`))
-  assert.match(html, /<div id="root"><main><h1>/)
+  assert.match(html, /<div id="root"><main class="crawl-copy"><h1>/) // in the HTML for crawlers, hidden from visitors until the app replaces it
+  assert.match(html, /\.crawl-copy\{position:absolute/)
   assert.notEqual(pageFor('/', apps).title, a.title)
 
   const post = pageFor(`/blog/${posts[0].slug}/`, apps) // trailing slash still matches
