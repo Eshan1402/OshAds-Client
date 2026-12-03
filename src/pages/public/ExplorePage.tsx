@@ -17,6 +17,7 @@ import { EmptyState, ErrorState } from '@/components/ui/Feedback'
 import { Input, Select } from '@/components/ui/Form'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PageTransition } from '@/components/layout/PageTransition'
+import { Accent, PageHeader } from '@/components/site/Site'
 import { Markdown } from '@/components/content/Markdown'
 import { categoryGuides } from '@/data/categoryGuides'
 
@@ -55,37 +56,21 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
 
   return (
     <PageTransition>
-      <section className="relative overflow-hidden border-b border-line">
-        {cat && (
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.12]"
-            style={{ background: `radial-gradient(60% 100% at 85% 0%, ${cat.colors[0]}, transparent 70%)` }}
-            aria-hidden
-          />
-        )}
-        <div className="container-page relative py-12 sm:py-16">
-          {cat ? (
-            <div className="flex items-center gap-4">
-              <span className="grid size-14 place-items-center rounded-2xl text-white shadow-lg" style={{ background: `linear-gradient(145deg, ${cat.colors[0]}, ${cat.colors[1]})` }}>
-                <DynamicIcon name={cat.icon} className="size-7" />
-              </span>
-              <div>
-                <p className="eyebrow">Category</p>
-                <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-fg sm:text-5xl">{cat.name}</h1>
-              </div>
-            </div>
-          ) : (
-            <>
-              <p className="eyebrow !text-accent-text">Explore</p>
-              <h1 className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-fg sm:text-5xl">Every app, carefully chosen</h1>
-            </>
-          )}
-          <p className="mt-3 max-w-xl text-muted">{cat ? cat.description : 'Filter by category, platform and rating to find the right app for you. All listings are reviewed by our team.'}</p>
-        </div>
-      </section>
+      <PageHeader
+        eyebrow={cat ? 'Category' : 'Explore'}
+        title={cat ? <>{cat.name} <Accent>apps.</Accent></> : <>Every app, <Accent>checked and explained.</Accent></>}
+        lead={cat ? cat.description : 'Filter by category, platform and rating. Every listing is checked by our team and links to its official store.'}
+        aside={
+          cat && (
+            <span className="hidden size-24 place-items-center rounded-[28px] lg:grid" style={{ background: `${cat.colors[0]}1a`, color: cat.colors[1] }} aria-hidden>
+              <DynamicIcon name={cat.icon} className="size-10" />
+            </span>
+          )
+        }
+      />
 
-      <div className="sticky top-16 z-30 border-b border-line bg-bg/55 backdrop-blur-2xl backdrop-saturate-150">
-        <div className="container-page flex flex-col gap-3 py-3 lg:flex-row lg:items-center">
+      <div className="sticky top-[72px] z-30 border-b border-line bg-bg/85 backdrop-blur-xl backdrop-saturate-150">
+        <div className="container-page mx-auto flex max-w-[1200px] flex-col gap-3 py-4 lg:flex-row lg:items-center">
           <div className="lg:w-72">
             <Input
               leftIcon={<Search />}
@@ -113,7 +98,7 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
               <option value="rating">Top rated</option>
               <option value="trending">Fastest growing</option>
               <option value="newest">Recently updated</option>
-              <option value="name">A–Z</option>
+              <option value="name">A to Z</option>
             </Select>
             {activeFilters > 0 && (
               <Button variant="ghost" size="sm" leftIcon={<X className="size-3.5" />} onClick={() => setParams(new URLSearchParams(), { replace: true })}>
@@ -126,7 +111,7 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
           </div>
         </div>
         {!fixedCategory && (
-          <div className="container-page flex gap-2 overflow-x-auto pb-3 scrollbar-none">
+          <div className="container-page mx-auto flex max-w-[1200px] gap-2 overflow-x-auto pb-4 scrollbar-none">
             <CategoryChip active={category === 'all'} onClick={() => update({ category: null })} label="All categories" />
             {categories.map((c) => (
               <CategoryChip key={c.slug} active={category === c.slug} onClick={() => {
@@ -138,7 +123,7 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
         )}
       </div>
 
-      <section className="container-page py-10" aria-label="Apps">
+      <section className="container-page mx-auto max-w-[1200px] py-12 sm:py-16" aria-label="Apps">
         {error ? (
           <ErrorState title="Unable to load apps" error={error} onRetry={refetch} />
         ) : data && data.length === 0 ? (
@@ -162,8 +147,8 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
               </AnimatePresence>
             </div>
             {data && data.length > limit && (
-              <div className="mt-10 flex justify-center">
-                <Button variant="outline" size="lg" onClick={() => update({ n: limit + PAGE })}>
+              <div className="mt-12 flex justify-center">
+                <Button variant="outline" size="lg" className="rounded-full px-7" onClick={() => update({ n: limit + PAGE })}>
                   Show more apps ({data.length - limit} left)
                 </Button>
               </div>
@@ -172,8 +157,11 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
         )}
       </section>
       {fixedCategory && categoryGuides[fixedCategory] && (
-        <section className="container-page pb-20" aria-label={`Guide to ${categoryBySlug[fixedCategory].name} apps`}>
-          <Markdown text={categoryGuides[fixedCategory]!} className="max-w-2xl border-t border-line pt-10" />
+        <section className="border-t border-line bg-surface" aria-label={`Guide to ${categoryBySlug[fixedCategory].name} apps`}>
+          <div className="container-page mx-auto max-w-3xl py-20 sm:py-24">
+            <p className="mb-2 text-[13px] font-semibold text-accent-text">Buyer&apos;s guide</p>
+            <Markdown text={categoryGuides[fixedCategory]!} className="[&_h2]:text-[28px] [&_h2]:font-semibold [&_h2]:tracking-[-0.03em]" />
+          </div>
         </section>
       )}
     </PageTransition>
@@ -186,13 +174,13 @@ function CategoryChip({ active, onClick, label, icon, colors }: { active: boolea
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-all sm:h-8',
-        active ? 'border-fg bg-fg text-bg' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg',
+        'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-all sm:h-9',
+        active ? 'border-fg bg-fg text-white' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg',
       )}
     >
       {icon && colors && (
-        <span className="grid size-4 place-items-center rounded-[5px] text-white" style={{ background: `linear-gradient(140deg, ${colors[0]}, ${colors[1]})` }}>
-          <DynamicIcon name={icon} className="size-2.5" />
+        <span className="grid size-5 place-items-center rounded-full" style={{ background: active ? 'rgb(255 255 255 / 0.15)' : `${colors[0]}1f`, color: active ? '#fff' : colors[1] }}>
+          <DynamicIcon name={icon} className="size-3" />
         </span>
       )}
       {label}

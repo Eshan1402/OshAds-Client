@@ -24,12 +24,12 @@ export function RecentlyViewed() {
           className="overflow-hidden"
           aria-labelledby="recent-title"
         >
-          <div className="container-page pt-10">
+          <div className="container-page mx-auto max-w-[1200px] pt-12">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="recent-title" className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-subtle">
-                <History className="size-3.5" aria-hidden /> Pick up where you left off
+              <h2 id="recent-title" className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <History className="size-4 text-accent-text" aria-hidden /> Pick up where you left off
               </h2>
-              <button onClick={clear} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-subtle transition hover:bg-surface-2 hover:text-fg">
+              <button onClick={clear} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs text-subtle transition hover:bg-surface hover:text-fg">
                 <X className="size-3" aria-hidden /> Clear history
               </button>
             </div>
@@ -38,8 +38,7 @@ export function RecentlyViewed() {
                 <motion.li key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="shrink-0">
                   <Link
                     to={`/app/${a.slug}`}
-                    data-cursor="Resume"
-                    className="group flex w-64 items-center gap-3 rounded-2xl glass p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
+                    className="group flex w-72 items-center gap-3.5 rounded-3xl border border-line bg-surface p-3.5 transition-[border-color,box-shadow] duration-300 hover:border-line-strong hover:shadow-[0_16px_32px_-24px_rgb(10_20_48/0.45)]"
                   >
                     <AppIcon app={a} size="md" />
                     <span className="min-w-0 flex-1">

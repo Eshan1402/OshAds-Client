@@ -1,63 +1,81 @@
-import { ArrowRight, BadgeCheck, ShieldCheck, Timer, UserX } from 'lucide-react'
+import { BadgeCheck, Coins, ShieldCheck, Timer, UserX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { REWARD_COINS } from '@/data/apps'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
 import { AppIcon } from '@/components/ui/AppIcon'
 import { Skeleton } from '@/components/ui/Feedback'
-import { SectionHeader } from './Sections'
+import { Accent, ArrowLink, Panel, Section } from '@/components/site/Site'
 
 const BENEFITS = [
-  { icon: BadgeCheck, title: 'Every app checked', body: 'We check quality, privacy practices and honest marketing before an app is listed.' },
-  { icon: Timer, title: 'Decide in a minute', body: 'What the app does, in plain words, before you install anything.' },
-  { icon: ShieldCheck, title: 'Official sources only', body: 'Links open the official website or store. We never host files or ask for passwords.' },
-  { icon: UserX, title: 'Free, no account', body: 'Browse and compare without signing up. Preferences stay on your device.' },
+  { icon: BadgeCheck, title: 'Every app checked', body: 'Quality, privacy practices and honest marketing, checked before listing.' },
+  { icon: Timer, title: 'Decide in a minute', body: 'What the app does, in plain words, before you install.' },
+  { icon: ShieldCheck, title: 'Official sources only', body: 'We never host files or ask for passwords.' },
+  { icon: UserX, title: 'Free, no account', body: 'Preferences stay on your device.' },
 ]
 
-/** What a visitor gets: rewards on selected installs, and four plain reasons to trust the listings. */
+/** Why OshAds: four plain promises beside the rewards wallet. */
 export function PerksSection() {
   const { data } = useQuery('apps:list:all', () => appsService.list())
   const rewards = data?.filter((a) => a.reward) ?? []
 
   return (
-    <section id="perks" className="container-page mx-auto max-w-[1200px] scroll-mt-24 py-20 sm:py-24" aria-labelledby="perks-title">
-      <SectionHeader id="perks-title" title="Why use | OshAds." description="Free to use, no account needed, and coins back on selected installs." />
-
-      <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr]">
-        <div className="rounded-2xl border border-[#d9e1fb] bg-accent-soft p-6 sm:p-8">
-          <h3 className="text-2xl font-bold tracking-[-0.02em] text-fg">Earn {REWARD_COINS} Osh coins on reward apps</h3>
-          <p className="mt-2 max-w-[48ch] text-sm leading-relaxed text-muted">Install an app marked with a reward from its official store. Coins land in your wallet once the install is confirmed.</p>
-          <ul className="mt-6 space-y-2">
-            {data
-              ? rewards.slice(0, 4).map((a) => (
-                  <li key={a.id}>
-                    <Link to={`/app/${a.slug}`} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3 transition-colors hover:border-line-strong">
-                      <AppIcon app={a} size="sm" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{a.name}</span>
-                      <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">+{REWARD_COINS} coins</span>
-                    </Link>
-                  </li>
-                ))
-              : Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[60px] rounded-xl" />)}
+    <Section id="perks" labelledBy="perks-title">
+      <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+        <div>
+          <p className="mb-4 text-[13px] font-semibold text-accent-text">Why OshAds</p>
+          <h2 id="perks-title" className="max-w-[16ch] text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] text-fg sm:text-[44px]">
+            A calmer way <Accent>to choose apps.</Accent>
+          </h2>
+          <ul className="mt-12 grid gap-8 sm:grid-cols-2">
+            {BENEFITS.map(({ icon: Icon, title, body }) => (
+              <li key={title}>
+                <span className="grid size-11 place-items-center rounded-2xl border border-line bg-surface text-accent-text shadow-[0_1px_2px_rgb(10_20_48/0.05)]">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-5 text-base font-semibold text-fg">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{body}</p>
+              </li>
+            ))}
           </ul>
-          <Link to="/rewards" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline">
-            Open your wallet <ArrowRight className="size-3.5" />
-          </Link>
-          <p className="mt-2 text-xs text-subtle">One reward per app. Coins are saved in this browser.</p>
         </div>
 
-        <ul className="grid gap-5 sm:grid-cols-2">
-          {BENEFITS.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="rounded-2xl border border-line bg-surface p-6">
-              <span className="grid size-10 place-items-center rounded-xl bg-surface-2 text-accent-text">
-                <Icon className="size-5" aria-hidden />
+        <Panel>
+          <div className="p-7 sm:p-9">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-muted">Osh rewards</p>
+                <p className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-fg">
+                  {REWARD_COINS} coins <span className="text-muted">per reward install</span>
+                </p>
+              </div>
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent text-white shadow-[0_10px_24px_-12px_rgb(27_63_208/0.8)]">
+                <Coins className="size-6" aria-hidden />
               </span>
-              <h3 className="mt-5 text-base font-bold text-fg">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{body}</p>
-            </li>
-          ))}
-        </ul>
+            </div>
+            <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-muted">Install an app marked with a reward from its official store. Coins arrive once the install is confirmed.</p>
+            <ul className="mt-7 divide-y divide-line rounded-2xl border border-line">
+              {data
+                ? rewards.slice(0, 4).map((a) => (
+                    <li key={a.id}>
+                      <Link to={`/app/${a.slug}`} className="flex items-center gap-3.5 px-4 py-3.5 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2">
+                        <AppIcon app={a} size="sm" />
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{a.name}</span>
+                        <span className="num rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-text">+{REWARD_COINS}</span>
+                      </Link>
+                    </li>
+                  ))
+                : Array.from({ length: 4 }).map((_, i) => (
+                    <li key={i} className="flex items-center gap-3.5 px-4 py-3.5"><Skeleton className="size-9 rounded-xl" /><Skeleton className="h-3.5 w-32" /></li>
+                  ))}
+            </ul>
+            <div className="mt-6 flex items-center justify-between">
+              <ArrowLink to="/rewards">Open your wallet</ArrowLink>
+              <p className="text-xs text-subtle">One reward per app</p>
+            </div>
+          </div>
+        </Panel>
       </div>
-    </section>
+    </Section>
   )
 }

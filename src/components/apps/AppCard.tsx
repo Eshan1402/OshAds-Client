@@ -40,7 +40,7 @@ export function CampaignBadgeChip({ app, className }: { app: MobileApp; classNam
   )
 }
 
-/** The app card used in every list: icon, name and category, a one-line summary, reward and a clear "View app". */
+/** The app card used in every list: icon, name and category, a two-line summary, reward, and a round "open" arrow. */
 export const AppCard = memo(function AppCard({ app, className }: { app: MobileApp; className?: string }) {
   const cat = categoryBySlug[app.category]
   const seen = useImpression<HTMLDivElement>(app.id)
@@ -48,32 +48,30 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
     <div ref={seen} className={cn('h-full', className)}>
       <Link
         to={`/app/${app.slug}`}
-        className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-5 transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-[0_16px_32px_-24px_rgb(11_21_38/0.45)] focus-visible:shadow-[var(--ring)]"
+        className="group flex h-full flex-col rounded-3xl border border-line bg-surface p-6 transition-[border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_24px_48px_-28px_rgb(10_20_48/0.45)] focus-visible:shadow-[var(--ring)]"
         aria-label={`${app.name}, ${app.tagline}`}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start justify-between gap-3">
           <AppIcon app={app} size="lg" />
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-bold text-fg">{app.name}</h3>
-            <p className="truncate text-xs font-medium text-subtle">{cat.name}</p>
-          </div>
           <RatingPill value={app.rating} />
         </div>
-        <p className="mt-4 line-clamp-2 text-[13px] leading-relaxed text-muted">{app.tagline}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+        <h3 className="mt-5 truncate text-[17px] font-semibold tracking-[-0.01em] text-fg">{app.name}</h3>
+        <p className="truncate text-[13px] text-subtle">{cat.name}</p>
+        <p className="mb-5 mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{app.tagline}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-4">
           {app.reward ? (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-soft px-2 py-1 text-[11px] font-semibold text-accent-text">
-              <Gift className="size-3.5" aria-hidden /> {app.reward}
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-text">
+              <Gift className="size-4" aria-hidden /> {app.reward}
             </span>
           ) : app.downloads > 0 ? (
-            <span className="num inline-flex items-center gap-1.5 text-xs text-subtle">
-              <Download className="size-3.5" aria-hidden /> {formatDownloads(app.downloads)}
+            <span className="num inline-flex items-center gap-1.5 text-[13px] text-subtle">
+              <Download className="size-4" aria-hidden /> {formatDownloads(app.downloads)}
             </span>
           ) : (
             <CampaignBadgeChip app={app} />
           )}
-          <span className="ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-accent-text">
-            View app <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-fg transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white" aria-hidden>
+            <ArrowRight className="size-4" />
           </span>
         </div>
       </Link>
@@ -83,14 +81,13 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
 
 export function AppCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <div className="flex items-start gap-3">
-        <Skeleton className="size-14 rounded-[14px]" />
-        <div className="flex-1 space-y-2 pt-1"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></div>
-      </div>
-      <Skeleton className="mt-5 h-3 w-full" />
+    <div className="rounded-3xl border border-line bg-surface p-6">
+      <Skeleton className="size-14 rounded-[14px]" />
+      <Skeleton className="mt-5 h-4 w-2/3" />
+      <Skeleton className="mt-2 h-3 w-1/3" />
+      <Skeleton className="mt-4 h-3 w-full" />
       <Skeleton className="mt-2 h-3 w-4/5" />
-      <Skeleton className="mt-6 h-5 w-1/3" />
+      <Skeleton className="mt-6 h-9 w-full rounded-full" />
     </div>
   )
 }

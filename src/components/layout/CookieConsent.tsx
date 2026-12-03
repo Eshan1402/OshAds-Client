@@ -50,7 +50,7 @@ export function CookieConsent() {
       aria-label="Cookie preferences"
       className="fixed inset-x-0 bottom-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
     >
-      <div className="glass-strong mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl p-4 shadow-xl sm:flex-row sm:items-center sm:gap-5">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-3xl border border-line bg-surface p-5 shadow-[0_24px_60px_-24px_rgb(10_20_48/0.45)] sm:flex-row sm:items-center sm:gap-5">
         <Cookie className="hidden size-6 shrink-0 text-accent-text sm:block" aria-hidden />
         <p className="flex-1 text-[13px] leading-relaxed text-muted">
           <span className="font-semibold text-fg">Can we remember you?</span> One cookie from OshAds (no ad or third-party cookies) lets us tell when you
@@ -60,7 +60,7 @@ export function CookieConsent() {
           <button type="button" onClick={() => choose(false)} className="h-10 flex-1 rounded-full border border-line px-4 text-sm font-medium text-fg transition hover:bg-surface-2 sm:flex-none">
             Decline
           </button>
-          <button type="button" onClick={() => choose(true)} className="h-10 flex-1 rounded-full bg-fg px-5 text-sm font-semibold text-bg transition active:scale-[0.97] sm:flex-none">
+          <button type="button" onClick={() => choose(true)} className="h-10 flex-1 rounded-full bg-fg px-5 text-sm font-semibold text-white transition active:scale-[0.97] sm:flex-none">
             Accept
           </button>
         </div>

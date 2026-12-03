@@ -13,10 +13,10 @@ function inline(text: string) {
 /** The site's light markdown (## headings, blank-line paragraphs, - lists, internal links), used by the blog and category guides. */
 export function Markdown({ text, className }: { text: string; className?: string }) {
   return (
-    <div className={cn('space-y-5 text-[17px] leading-relaxed text-muted', className)}>
+    <div className={cn('space-y-6 text-[17px] leading-[1.8] text-muted', className)}>
       {text.split('\n\n').map((block, i) => {
-        if (block.startsWith('## ')) return <h2 key={i} className="pt-4 font-display text-2xl font-semibold text-fg">{block.slice(3)}</h2>
-        if (block.startsWith('- ')) return <ul key={i} className="list-disc space-y-2 pl-5">{block.split('\n').map((li, j) => <li key={j}>{inline(li.slice(2))}</li>)}</ul>
+        if (block.startsWith('## ')) return <h2 key={i} className="pt-6 text-[26px] font-semibold leading-tight tracking-[-0.03em] text-fg">{block.slice(3)}</h2>
+        if (block.startsWith('- ')) return <ul key={i} className="list-disc space-y-3 pl-5 marker:text-accent-text">{block.split('\n').map((li, j) => <li key={j}>{inline(li.slice(2))}</li>)}</ul>
         return <p key={i}>{inline(block)}</p>
       })}
     </div>

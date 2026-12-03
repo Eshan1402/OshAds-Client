@@ -18,24 +18,22 @@ export const CategoryTile = memo(function CategoryTile({
     <Link
       to={`/categories/${category.slug}`}
       className={cn(
-        'group flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-[0_16px_32px_-24px_rgb(11_21_38/0.45)]',
-        size === 'lg' ? 'min-h-40 sm:p-5' : 'min-h-32',
+        'group flex h-full flex-col rounded-3xl border border-line bg-surface transition-[border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_24px_48px_-28px_rgb(10_20_48/0.45)]',
+        size === 'lg' ? 'min-h-52 p-7' : 'min-h-36 p-5',
       )}
     >
-      {/* The category's own colour, used once and softly, so tiles stay calm side by side. */}
-      <span className="grid size-10 place-items-center rounded-xl" style={{ background: `${category.colors[0]}1f`, color: category.colors[1] }}>
-        <DynamicIcon name={category.icon} className="size-5" />
-      </span>
-      <span className="mt-4">
-        <span className="flex items-center justify-between text-[15px] font-bold text-fg">
-          {category.name}
-          <ArrowRight className="size-4 text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
+      <div className="flex items-start justify-between">
+        <span className={cn('grid place-items-center rounded-2xl', size === 'lg' ? 'size-12' : 'size-10')} style={{ background: `${category.colors[0]}1a`, color: category.colors[1] }}>
+          <DynamicIcon name={category.icon} className="size-5" />
         </span>
-        {size === 'lg' ? (
-          <span className="mt-1 line-clamp-2 block text-xs text-subtle">{category.description}</span>
-        ) : (
-          count !== undefined && <span className="num mt-0.5 block text-xs text-subtle">{count} apps</span>
-        )}
+        <span className="grid size-9 place-items-center rounded-full border border-line text-fg transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white" aria-hidden>
+          <ArrowRight className="size-4" />
+        </span>
+      </div>
+      <span className="mt-auto pt-6">
+        <span className={cn('block font-semibold tracking-[-0.01em] text-fg', size === 'lg' ? 'text-lg' : 'text-[15px]')}>{category.name}</span>
+        {size === 'lg' && <span className="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-muted">{category.description}</span>}
+        {count !== undefined && <span className="num mt-2 block text-xs font-medium text-subtle">{count} {count === 1 ? 'app' : 'apps'}</span>}
       </span>
     </Link>
   )

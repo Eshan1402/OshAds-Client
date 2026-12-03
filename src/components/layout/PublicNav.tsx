@@ -34,15 +34,15 @@ export const audienceOf = (pathname: string): Audience => (pathname.startsWith('
 /** The "For users | For brands" switch. Each half is a real link, so it works without JavaScript and is crawlable. */
 function AudienceSwitch({ audience, className }: { audience: Audience; className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-line bg-surface-2 p-0.5 text-[13px] font-semibold', className)} role="group" aria-label="Site for">
+    <div className={cn('rounded-full border border-line bg-surface-2 p-1 text-[13px] font-semibold', className)} role="group" aria-label="Site for">
       {(['users', 'brands'] as const).map((a) => (
         <Link
           key={a}
           to={a === 'users' ? '/' : '/brands'}
           aria-current={audience === a ? 'page' : undefined}
           className={cn(
-            'rounded-md px-3 py-1.5 transition-colors duration-200',
-            audience === a ? 'bg-surface text-fg shadow-[0_1px_2px_rgb(11_21_38/0.08)]' : 'text-muted hover:text-fg',
+            'rounded-full px-3.5 py-1.5 transition-colors duration-200',
+            audience === a ? 'bg-surface text-fg shadow-[0_1px_3px_rgb(10_20_48/0.12)]' : 'text-muted hover:text-fg',
           )}
         >
           {a === 'users' ? 'For users' : 'For brands'}
@@ -68,11 +68,11 @@ export function PublicNav() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-xl backdrop-saturate-150">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-semibold">
         Skip to content
       </a>
-      <nav aria-label="Main" className="container-page mx-auto flex h-16 max-w-[1200px] items-center gap-6">
+      <nav aria-label="Main" className="container-page mx-auto flex h-[72px] max-w-[1200px] items-center gap-6">
         <Link to={audience === 'brands' ? '/brands' : '/'} aria-label="OshAds home" className="flex min-h-11 shrink-0 items-center">
           <Logo className="h-9" />
         </Link>
@@ -83,7 +83,7 @@ export function PublicNav() {
             <li key={l.to}>
               <NavLink
                 to={l.to}
-                className={cn('block rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive(l.to) ? 'text-fg' : 'text-muted hover:text-fg')}
+                className={cn('block rounded-full px-3.5 py-2 text-sm font-medium transition-colors', isActive(l.to) ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg')}
                 aria-current={isActive(l.to) ? 'page' : undefined}
               >
                 {l.label}
@@ -94,25 +94,25 @@ export function PublicNav() {
 
         <div className="ml-auto flex items-center gap-2">
           {audience === 'users' && (
-            <button onClick={searchStore.open} className="grid size-10 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-fg" aria-label="Search apps">
+            <button onClick={searchStore.open} className="grid size-10 place-items-center rounded-full border border-line text-muted transition hover:border-line-strong hover:text-fg" aria-label="Search apps">
               <Search className="size-[18px]" />
             </button>
           )}
           <div className="hidden items-center gap-2 sm:flex">
             {isAuthenticated ? (
               <>
-                <ButtonLink to="/dashboard" size="sm" variant="outline" leftIcon={<LayoutDashboard className="size-3.5" />}>
+                <ButtonLink to="/dashboard" size="sm" variant="outline" className="rounded-full" leftIcon={<LayoutDashboard className="size-3.5" />}>
                   Dashboard
                 </ButtonLink>
                 <AccountMenu variant="public" />
               </>
             ) : audience === 'brands' ? (
-              <ButtonLink to="/brands#contact" size="sm">Talk to us</ButtonLink>
+              <a href="/brands#contact" className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgb(27_63_208/0.8)] transition hover:bg-accent-hover">Talk to us</a>
             ) : (
               <Link to="/login" className="px-2 text-sm font-medium text-muted transition-colors hover:text-fg">Manager login</Link>
             )}
           </div>
-          <button onClick={() => setMobileOpen(true)} className="grid size-10 place-items-center rounded-lg text-fg transition hover:bg-surface-2 lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
+          <button onClick={() => setMobileOpen(true)} className="grid size-10 place-items-center rounded-full border border-line text-fg transition hover:border-line-strong lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
             <MenuIcon className="size-5" />
           </button>
         </div>

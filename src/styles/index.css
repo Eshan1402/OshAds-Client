@@ -56,6 +56,12 @@
   --radius-lg: 10px;
   --radius-xl: 12px;
   --radius-2xl: 16px;
+  --radius-3xl: 20px; /* cards and panels; buttons and chips are full pills */
+
+  /* Ink: the deep navy of the hero bands and footer. */
+  --color-night: #0a1430;
+  --color-night-2: #111d42;
+  --color-night-line: rgb(255 255 255 / 0.1);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -133,15 +139,15 @@
 
 /* ───────────────────────── Semantic tokens ───────────────────────── */
 :root {
-  --bg: #ffffff;
+  --bg: #f7f8fb;
   --surface: #ffffff;
-  --surface-2: #f5f7fa;
-  --surface-3: #eceff4;
-  --line: #e6e9ef;
-  --line-strong: #d3d8e0;
-  --fg: #0b1526;
-  --muted: #475266;
-  --subtle: #5b6577; /* 5.6:1 on white */
+  --surface-2: #f1f3f8;
+  --surface-3: #e8ecf3;
+  --line: #e3e7ee;
+  --line-strong: #cfd5df;
+  --fg: #0a1430;
+  --muted: #475066;
+  --subtle: #5a6478; /* 5.6:1 on white */
   --accent: #1b3fd0;
   --logo: #1b3fd0;
   /* Surfaces are solid: the old frosted-glass tokens now resolve to clean white cards with a hairline edge. */

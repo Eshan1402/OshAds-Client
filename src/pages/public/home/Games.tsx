@@ -4,7 +4,7 @@ import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { cn } from '@/utils/cn'
 import { track } from '@/lib/track'
 import { Skeleton } from '@/components/ui/Feedback'
-import { SectionHeader } from './Sections'
+import { Accent, Heading, Panel, Section } from '@/components/site/Site'
 
 // Each game is its own chunk: only the one being played is downloaded and running.
 const GAMES: Array<{ id: string; name: string; blurb: string; icon: ReactNode; Comp: React.LazyExoticComponent<() => ReactNode> }> = [
@@ -22,30 +22,30 @@ export function GamesSection() {
   const game = GAMES.find((g) => g.id === active) ?? GAMES[0]
   const [played, setPlayed] = useState(false) // nothing loads until the visitor picks or starts a game
 
-  return (
-    <section id="games" className="scroll-mt-20 border-y border-line bg-surface-2" aria-labelledby="games-title">
-      <div className="container-page mx-auto max-w-[1200px] py-20 sm:py-24">
-      <SectionHeader id="games-title" title="Play a quick | game." description="Seven free games, no download and no sign-up. Your best scores are saved in this browser." />
+  const start = (id: string) => {
+    setActive(id)
+    setPlayed(true)
+    track('game_start', undefined, { label: id })
+  }
 
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none lg:flex-col lg:overflow-visible" role="tablist" aria-label="Games">
+  return (
+    <Section id="games" tone="tint" labelledBy="games-title">
+      <Heading id="games-title" eyebrow="Free games" title={<>Take a break, <Accent>play a quick game.</Accent></>} lead="Seven games, no download and no sign-up. Your best scores stay in this browser." />
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none lg:flex-col lg:gap-1 lg:overflow-visible" role="tablist" aria-label="Games">
           {GAMES.map((g) => (
             <button
               key={g.id}
               type="button"
               role="tab"
               aria-selected={g.id === game.id}
-              onClick={() => {
-                setActive(g.id)
-                setPlayed(true)
-                track('game_start', undefined, { label: g.id })
-              }}
+              onClick={() => start(g.id)}
               className={cn(
-                'flex shrink-0 items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition',
-                g.id === game.id ? 'border-accent/40 bg-accent-soft' : 'border-line bg-surface hover:bg-surface-2',
+                'flex shrink-0 items-center gap-3.5 rounded-2xl px-3.5 py-3 text-left transition-colors duration-200',
+                g.id === game.id ? 'bg-surface shadow-[0_1px_2px_rgb(10_20_48/0.06),0_8px_20px_-14px_rgb(10_20_48/0.35)]' : 'hover:bg-surface/60',
               )}
             >
-              <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl [&>svg]:size-[18px]', g.id === game.id ? 'bg-accent text-white' : 'bg-surface-2 text-fg')}>{g.icon}</span>
+              <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors [&>svg]:size-[18px]', g.id === game.id ? 'bg-accent text-white' : 'bg-surface text-muted ring-1 ring-line')}>{g.icon}</span>
               <span>
                 <span className="block text-sm font-semibold text-fg">{g.name}</span>
                 <span className="hidden text-xs text-subtle lg:block">{g.blurb}</span>
@@ -54,37 +54,27 @@ export function GamesSection() {
           ))}
         </div>
 
-        <div
-          key={game.id}
-          className="min-w-0 animate-fade-up touch-manipulation rounded-2xl border border-line bg-surface p-4 [-webkit-tap-highlight-color:transparent] sm:p-6"
-          role="tabpanel"
-          aria-label={game.name}
-        >
-          {played ? (
-            <Suspense fallback={<Skeleton className="mx-auto h-[420px] max-w-[400px] rounded-2xl" />}>
-              <game.Comp />
-            </Suspense>
-          ) : (
-            <div className="grid min-h-[320px] place-items-center text-center">
-              <div>
-                <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent text-white [&>svg]:size-7">{game.icon}</span>
-                <p className="mt-4 font-display text-xl font-semibold text-fg">{game.name}</p>
-                <p className="mt-1 text-sm text-muted">{game.blurb}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPlayed(true)
-                    track('game_start', undefined, { label: game.id })
-                  }}
-                  className="mt-5 inline-flex h-11 items-center rounded-full bg-fg px-6 text-sm font-semibold text-bg transition active:scale-[0.97]">
-                  Play {game.name}
-                </button>
+        <Panel>
+          <div key={game.id} className="min-w-0 animate-fade-up touch-manipulation p-4 [-webkit-tap-highlight-color:transparent] sm:p-7" role="tabpanel" aria-label={game.name}>
+            {played ? (
+              <Suspense fallback={<Skeleton className="mx-auto h-[420px] max-w-[400px] rounded-2xl" />}>
+                <game.Comp />
+              </Suspense>
+            ) : (
+              <div className="grid min-h-[380px] place-items-center text-center">
+                <div>
+                  <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-accent text-white shadow-[0_14px_30px_-14px_rgb(27_63_208/0.9)] [&>svg]:size-7">{game.icon}</span>
+                  <p className="mt-6 text-2xl font-semibold tracking-[-0.02em] text-fg">{game.name}</p>
+                  <p className="mt-1.5 text-sm text-muted">{game.blurb}</p>
+                  <button type="button" onClick={() => start(game.id)} className="mt-7 inline-flex h-12 items-center rounded-full bg-fg px-7 text-sm font-semibold text-white transition hover:bg-fg/90 active:scale-[0.98]">
+                    Play {game.name}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </Panel>
       </div>
-      </div>
-    </section>
+    </Section>
   )
 }

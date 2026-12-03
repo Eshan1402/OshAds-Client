@@ -6,6 +6,7 @@ import { appsService } from '@/services/appsService'
 import type { CategorySlug } from '@/types'
 import { CategoryTile } from '@/components/apps/CategoryTile'
 import { PageTransition } from '@/components/layout/PageTransition'
+import { Accent, Container, PageHeader } from '@/components/site/Site'
 import { useStaggerReveal } from '@/hooks/useStaggerReveal'
 import { useRef } from 'react'
 import ExplorePage from './ExplorePage'
@@ -23,11 +24,9 @@ export default function CategoriesPage() {
   }
   return (
     <PageTransition>
-      <section className="container-page py-12 sm:py-16">
-        <p className="eyebrow !text-accent-text">Categories</p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-fg sm:text-5xl">Browse by category</h1>
-        <p className="mt-3 max-w-xl text-muted">Every app here has a running campaign and has been reviewed for quality, privacy and honest marketing.</p>
-        <div ref={grid} className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <PageHeader eyebrow="Categories" title={<>Find apps by <Accent>what matters to you.</Accent></>} lead="Every app here has a running campaign and is checked for quality, privacy and honest marketing." />
+      <Container className="py-14 sm:py-20">
+        <div ref={grid} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {/* Only categories with a running campaign; the rest come back on their own when one starts. */}
           {categories.filter((c) => !data || data.some((a) => a.category === c.slug)).map((c) => (
             <div key={c.slug} data-reveal>
@@ -35,7 +34,7 @@ export default function CategoriesPage() {
             </div>
           ))}
         </div>
-      </section>
+      </Container>
     </PageTransition>
   )
 }

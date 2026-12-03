@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, CheckCircle2, MousePointerClick, RefreshCcw, ShieldCheck, Smartphone, UserRound } from 'lucide-react'
+import { BarChart3, CheckCircle2, MousePointerClick, RefreshCcw, ShieldCheck, Smartphone, Sparkles, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { brands } from '@/data/brands'
@@ -12,6 +12,7 @@ import { appsService } from '@/services/appsService'
 import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Form'
+import { Accent, Chip, Container, Cta, Heading, InkHero, Panel, Section } from '@/components/site/Site'
 
 const ease = [0.16, 1, 0.3, 1] as const
 const MARKETS = [...new Set(brands.map((b) => b.country).filter(Boolean))] as string[]
@@ -39,152 +40,155 @@ export default function BrandsPage() {
   const logos = (live ?? []).filter((a) => a.iconImage).slice(0, 12)
   const liveCategories = categories.filter((c) => live?.some((a) => a.category === c.slug))
   const enter = (delay: number) => ({
-    initial: reduced ? false : ({ opacity: 0, y: 12 } as const),
+    initial: reduced ? false : ({ opacity: 0, y: 14 } as const),
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease },
+    transition: { duration: 0.7, delay, ease },
   })
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-line bg-[radial-gradient(80%_60%_at_85%_0%,rgb(27_63_208/0.06),transparent_70%)]" aria-labelledby="brands-title">
-        <div className="container-page mx-auto grid max-w-[1200px] items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+      <InkHero labelledBy="brands-title">
+        <Container className="grid items-center gap-14 pb-24 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
-            <motion.p {...enter(0)} className="eyebrow">For app brands</motion.p>
-            <motion.h1 {...enter(0.04)} id="brands-title" className="mt-3 max-w-[22ch] text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-fg sm:text-5xl lg:text-[52px]">
-              Grow your app with people <span className="italic text-accent-text">already looking.</span>
+            <motion.p {...enter(0)} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/80">
+              <Sparkles className="size-4 text-[#9db4ff]" aria-hidden /> Performance marketing for apps
+            </motion.p>
+            <motion.h1 {...enter(0.05)} id="brands-title" className="mt-7 max-w-[17ch] text-[44px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[58px] lg:text-[64px]">
+              Grow your app with people <Accent invert>already looking.</Accent>
             </motion.h1>
-            <motion.p {...enter(0.1)} className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
+            <motion.p {...enter(0.12)} className="mt-6 max-w-[44ch] text-lg leading-relaxed text-white/70">
               We put your app in front of people comparing apps, and you pay per install, action or click.
             </motion.p>
-            <motion.div {...enter(0.16)} className="mt-8 flex flex-wrap items-center gap-5">
-              <a href="#contact" className="inline-flex h-12 items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-semibold text-white transition hover:bg-accent-hover active:scale-[0.98]">
-                Talk to us <ArrowRight className="size-4" aria-hidden />
-              </a>
-              <a href="#how" className="text-[15px] font-semibold text-fg underline-offset-4 hover:underline">How it works</a>
+            <motion.div {...enter(0.18)} className="mt-9 flex flex-wrap items-center gap-4">
+              <Cta to="#contact" variant="light" size="lg">Talk to us</Cta>
+              <a href="#how" className="px-2 text-[15px] font-semibold text-white/80 underline-offset-4 transition hover:text-white hover:underline">How it works</a>
             </motion.div>
           </div>
-
-          {/* Real client logos, not stock imagery */}
           <motion.div {...enter(0.12)} aria-label="Some of the apps we promote">
-            <div className="grid grid-cols-4 gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[0_24px_48px_-32px_rgb(11_21_38/0.45)] sm:gap-4 sm:p-6">
+            <Panel tone="night" inner="grid grid-cols-4 gap-3 p-4 sm:gap-4 sm:p-6">
               {logos.length
                 ? logos.map((a) => (
-                    <Link key={a.id} to={`/app/${a.slug}`} className="grid aspect-square place-items-center rounded-xl bg-surface-2 p-3 transition-colors hover:bg-surface-3" title={a.name}>
+                    <Link key={a.id} to={`/app/${a.slug}`} title={a.name} className="grid aspect-square place-items-center rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10 transition hover:bg-white/10">
                       <img src={a.iconImage} alt={a.name} className="size-full rounded-[22%] bg-white object-cover" loading="lazy" />
                     </Link>
                   ))
-                : Array.from({ length: 12 }).map((_, i) => <span key={i} className="aspect-square rounded-xl bg-surface-2" />)}
-            </div>
+                : Array.from({ length: 12 }).map((_, i) => <span key={i} className="aspect-square rounded-2xl bg-white/[0.06]" />)}
+            </Panel>
           </motion.div>
-        </div>
-      </section>
+        </Container>
+      </InkHero>
 
-      {/* Real numbers from the catalogue */}
-      <section className="border-b border-line" aria-label="OshAds in numbers">
-        <dl className="container-page mx-auto grid max-w-[1200px] grid-cols-2 gap-y-8 py-10 md:grid-cols-4">
-          {[
-            [String(brands.length), 'brands promoted'],
-            [String(MARKETS.length), 'markets reached'],
-            ['4', 'pricing models'],
-            [String(PARTNERS.length), 'attribution partners'],
-          ].map(([value, label]) => (
-            <div key={label} className="md:border-l md:border-line md:pl-8 md:first:border-l-0 md:first:pl-0">
-              <dt className="sr-only">{label}</dt>
-              <dd className="num text-3xl font-bold tracking-[-0.02em] text-fg">{value}</dd>
-              <dd className="mt-1 text-sm text-muted">{label}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* Services */}
-      <section id="services" className="container-page mx-auto max-w-[1200px] scroll-mt-20 py-20 sm:py-24" aria-labelledby="services-title">
-        <div className="mb-10 max-w-2xl">
-          <h2 id="services-title" className="text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-fg sm:text-[40px]">What we do for your app</h2>
-          <p className="mt-4 max-w-[60ch] text-muted">Campaigns priced on results, with tracking you can check yourself.</p>
-        </div>
-        <div className="grid gap-5 lg:grid-cols-6">
-          {SERVICES.map(({ icon: Icon, title, body, span, ...rest }) => (
-            <div key={title} className={cn('rounded-2xl border p-7', span, 'tone' in rest ? 'border-[#d9e1fb] bg-accent-soft' : 'border-line bg-surface')}>
-              <span className={cn('grid size-11 place-items-center rounded-xl', 'tone' in rest ? 'bg-accent text-white' : 'bg-surface-2 text-accent-text')}>
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <h3 className={cn('mt-6 font-bold text-fg', 'tone' in rest ? 'text-2xl tracking-[-0.02em]' : 'text-lg')}>{title}</h3>
-              <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted">{body}</p>
-              {'tone' in rest && (
-                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Pricing models">
-                  {['CPI', 'CPA', 'CPC', 'CPM'].map((m) => (
-                    <li key={m} className="rounded-md border border-[#d9e1fb] bg-surface px-2.5 py-1 font-mono text-xs font-medium text-fg">{m}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="scroll-mt-20 border-y border-line bg-surface-2" aria-labelledby="how-title">
-        <div className="container-page mx-auto max-w-[1200px] py-20 sm:py-24">
-          <h2 id="how-title" className="max-w-2xl text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-fg sm:text-[40px]">How it works</h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="relative">
-                <div className="flex items-center gap-4">
-                  <span className="num grid size-10 shrink-0 place-items-center rounded-full border border-line-strong bg-surface text-sm font-bold text-fg">{i + 1}</span>
-                  {i < STEPS.length - 1 && <span className="hidden h-px flex-1 bg-line-strong md:block" aria-hidden />}
+      {/* Real numbers from the catalogue, on a band that overlaps the hero */}
+      <section aria-label="OshAds in numbers" className="relative z-10 -mt-12">
+        <Container>
+          <Panel>
+            <dl className="grid grid-cols-2 gap-y-8 px-6 py-8 sm:px-10 md:grid-cols-4">
+              {[
+                [String(brands.length), 'brands promoted'],
+                [String(MARKETS.length), 'markets reached'],
+                ['4', 'pricing models'],
+                [String(PARTNERS.length), 'attribution partners'],
+              ].map(([value, label]) => (
+                <div key={label} className="md:border-l md:border-line md:pl-8 md:first:border-l-0 md:first:pl-0">
+                  <dt className="sr-only">{label}</dt>
+                  <dd className="num text-[40px] font-semibold leading-none tracking-[-0.04em] text-fg">{value}</dd>
+                  <dd className="mt-2 text-sm text-muted">{label}</dd>
                 </div>
-                <h3 className="mt-5 text-lg font-bold text-fg">{s.title}</h3>
-                <p className="mt-2 max-w-[36ch] text-sm leading-relaxed text-muted">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-12 inline-flex items-center gap-2 text-sm text-muted">
-            <ShieldCheck className="size-4 text-accent-text" aria-hidden /> Every app is checked before it is listed, and listings link to official stores only.
-          </p>
-        </div>
+              ))}
+            </dl>
+          </Panel>
+        </Container>
       </section>
 
-      {/* Coverage */}
-      <section id="coverage" className="container-page mx-auto grid max-w-[1200px] scroll-mt-20 gap-10 py-20 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16" aria-labelledby="coverage-title">
-        <div>
-          <h2 id="coverage-title" className="text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-fg sm:text-[40px]">Where we reach</h2>
-          <p className="mt-4 max-w-[48ch] text-muted">Our strongest audience is in India, with campaigns running across Europe, Asia and North America.</p>
+      <Section id="services" labelledBy="services-title">
+        <Heading id="services-title" eyebrow="Services" title={<>What we do <Accent>for your app.</Accent></>} lead="Campaigns priced on results, with tracking you can check yourself." />
+        <div className="grid gap-5 lg:grid-cols-6">
+          {SERVICES.map(({ icon: Icon, title, body, span, ...rest }) => {
+            const featured = 'tone' in rest
+            return (
+              <Panel key={title} tone={featured ? 'tint' : 'white'} className={span} inner="p-8">
+                <span className={cn('grid size-12 place-items-center rounded-2xl', featured ? 'bg-accent text-white shadow-[0_12px_24px_-12px_rgb(27_63_208/0.8)]' : 'bg-surface-2 text-accent-text')}>
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className={cn('mt-7 font-semibold tracking-[-0.02em] text-fg', featured ? 'text-[26px]' : 'text-lg')}>{title}</h3>
+                <p className="mt-2.5 max-w-[52ch] text-sm leading-relaxed text-muted">{body}</p>
+                {featured && (
+                  <ul className="mt-7 flex flex-wrap gap-2" aria-label="Pricing models">
+                    {['CPI', 'CPA', 'CPC', 'CPM'].map((m) => (
+                      <li key={m} className="rounded-full border border-[#cfd9fb] bg-surface px-3.5 py-1 font-mono text-xs font-medium text-fg">{m}</li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            )
+          })}
         </div>
-        <div className="space-y-8">
+      </Section>
+
+      <Section id="how" tone="white" labelledBy="how-title">
+        <Heading id="how-title" eyebrow="How it works" title={<>Live in three steps, <Accent>measured from day one.</Accent></>} />
+        <ol className="grid gap-12 md:grid-cols-3 md:gap-10">
+          {STEPS.map((step, i) => (
+            <li key={step.title}>
+              <div className="flex items-center gap-4">
+                <span className="num grid size-12 shrink-0 place-items-center rounded-full bg-night text-sm font-semibold text-white">{i + 1}</span>
+                {i < STEPS.length - 1 && <span className="hidden h-px flex-1 bg-[linear-gradient(to_right,var(--line-strong),transparent)] md:block" aria-hidden />}
+              </div>
+              <h3 className="mt-7 text-xl font-semibold tracking-[-0.02em] text-fg">{step.title}</h3>
+              <p className="mt-2.5 max-w-[36ch] text-[15px] leading-relaxed text-muted">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-14 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface-2 px-4 py-2 text-sm text-muted">
+          <ShieldCheck className="size-4 text-accent-text" aria-hidden /> Every app is checked before it is listed, and listings link to official stores only.
+        </p>
+      </Section>
+
+      <Section id="coverage" labelledBy="coverage-title">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <div>
-            <h3 className="text-sm font-semibold text-fg">Markets</h3>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {MARKETS.map((m) => <li key={m} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-muted">{m}</li>)}
-            </ul>
+            <p className="mb-4 text-[13px] font-semibold text-accent-text">Coverage</p>
+            <h2 id="coverage-title" className="text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] text-fg sm:text-[44px]">
+              Where we <Accent>reach people.</Accent>
+            </h2>
+            <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-muted">Our strongest audience is in India, with campaigns running across Europe, Asia and North America.</p>
           </div>
-          {liveCategories.length > 0 && (
+          <Panel inner="space-y-9 p-8">
             <div>
-              <h3 className="text-sm font-semibold text-fg">App categories</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {liveCategories.map((c) => <li key={c.slug} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-muted">{c.name}</li>)}
+              <h3 className="text-sm font-semibold text-fg">Markets</h3>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {MARKETS.map((m) => <li key={m}><Chip>{m}</Chip></li>)}
               </ul>
             </div>
-          )}
+            {liveCategories.length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-fg">App categories</h3>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {liveCategories.map((c) => <li key={c.slug}><Chip>{c.name}</Chip></li>)}
+                </ul>
+              </div>
+            )}
+          </Panel>
         </div>
-      </section>
+      </Section>
 
-      {/* Contact */}
-      <section id="contact" className="scroll-mt-20 border-t border-line bg-surface-2" aria-labelledby="contact-title">
-        <div className="container-page mx-auto grid max-w-[1200px] gap-12 py-20 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
-            <h2 id="contact-title" className="text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-fg sm:text-[40px]">Talk to us</h2>
-            <p className="mt-4 max-w-[40ch] text-muted">Tell us about your app and what you want to achieve. Our team replies by email.</p>
-            <ul className="mt-8 space-y-3 text-sm text-muted">
+      <InkHero labelledBy="contact-title" className="scroll-mt-20">
+        <Container className="grid gap-14 py-20 sm:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div id="contact" className="scroll-mt-24">
+            <p className="text-[13px] font-semibold text-[#9db4ff]">Contact</p>
+            <h2 id="contact-title" className="mt-4 text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]">
+              Let&apos;s talk about <Accent invert>your app.</Accent>
+            </h2>
+            <p className="mt-5 max-w-[40ch] text-[17px] leading-relaxed text-white/70">Tell us about your app and what you want to achieve. Our team replies by email.</p>
+            <ul className="mt-10 space-y-4 text-[15px] text-white/75">
               {['Priced per install, action, click or thousand impressions', 'Reporting by country and device', `Works with ${PARTNERS.join(', ')}`].map((t) => (
-                <li key={t} className="flex items-start gap-2.5"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden /> {t}</li>
+                <li key={t} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#9db4ff]" aria-hidden /> {t}</li>
               ))}
             </ul>
           </div>
           <ContactForm />
-        </div>
-      </section>
+        </Container>
+      </InkHero>
     </>
   )
 }
