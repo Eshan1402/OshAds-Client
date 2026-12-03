@@ -19,6 +19,12 @@ test('growth tools read the live server with the stats key, and only with it', a
   const write = await fetch(`${base}/api/docs/apps/x`, { method: 'PUT', headers: { Authorization: `Bearer ${TOKEN}` }, body: '{"id":"x"}' })
   assert.equal(write.status, 401) // the key reads, it never writes
 
+  // Visitors only get apps with a running campaign.
+  const all = (await (await fetch(`${base}/api/db`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json()) as { apps: Array<{ id: string; status: string; promoted: boolean }> }
+  const shown = ((await (await fetch(`${base}/api/public`)).json()) as { apps: Array<{ id: string; promoted: boolean }> }).apps
+  assert.ok(shown.every((a) => a.promoted))
+  assert.deepEqual(shown.map((a) => a.id).sort(), all.apps.filter((a) => a.status === 'live' && a.promoted).map((a) => a.id).sort())
+
   process.env.OSHADS_API_URL = base
   process.env.OSHADS_API_TOKEN = TOKEN
   const { data, usingSampleData } = await import('./data')

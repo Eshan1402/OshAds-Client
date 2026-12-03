@@ -1,9 +1,9 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Coins, Compass, Gamepad2, Search, ShieldCheck, Store, UserRoundX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Coins, Compass, Gamepad2, Gift, Search, ShieldCheck, Sparkles, Star, Store, UserRoundX, Zap } from 'lucide-react'
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { RotatingWord } from '@/components/motion/RotatingWord'
-import { apps as seedApps, REWARD_COINS } from '@/data/apps'
+import { REWARD_COINS } from '@/data/apps'
 import { categories } from '@/data/categories'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { useQuery } from '@/hooks/useQuery'
@@ -14,7 +14,6 @@ import { AppIcon } from '@/components/ui/AppIcon'
 import { LogoMark } from '@/components/ui/Logo'
 import { cn } from '@/utils/cn'
 
-const seedLive = seedApps.filter((a) => a.status === 'live') // shown until the live catalogue arrives
 const ease = [0.16, 1, 0.3, 1] as const
 const toGames = (e: MouseEvent) => {
   e.preventDefault()
@@ -25,8 +24,8 @@ export function Hero() {
   const reduced = usePrefersReducedMotion()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
-  // Live catalogue, running campaigns first (appsService sorts them up), so promoted apps always make the hero.
-  const live = useQuery('apps:hero', () => appsService.list()).data ?? seedLive
+  // Live catalogue: only apps with a running campaign, so the hero fills up as campaigns are added.
+  const live = useQuery('apps:hero', () => appsService.list()).data ?? []
   const withLogo = live.filter((a) => a.iconImage)
   const rewardCount = live.filter((a) => a.reward).length
   // Leaving the hero: the words lift and fade while the orbit grows and turns, so the scroll feels like flying past it.
@@ -83,7 +82,7 @@ export function Hero() {
                 0,
                 'Discover apps.',
                 <span className="flex -space-x-[0.2em]">
-                  {withLogo.slice(11, 14).map((a, i) => (
+                  {withLogo.slice(0, 3).map((a, i) => (
                     <img key={a.id} src={a.iconImage} alt="" className="size-[0.74em] rounded-[0.2em] bg-white object-cover shadow-lg ring-[0.04em] ring-bg" style={{ rotate: `${(i - 1) * 7}deg` }} />
                   ))}
                 </span>,
@@ -139,7 +138,7 @@ export function Hero() {
           </motion.form>
 
           <motion.ul {...rise(0.62)} className="-mx-1 mt-4 flex max-w-full gap-2 overflow-x-auto px-1 pb-1 scrollbar-none sm:flex-wrap" aria-label="Popular categories">
-            {categories.slice(0, 6).map((c) => (
+            {categories.filter((c) => live.some((a) => a.category === c.slug)).slice(0, 6).map((c) => (
               <li key={c.slug} className="shrink-0">
                 <Link to={`/categories/${c.slug}`} className="inline-flex h-9 items-center gap-2 rounded-full glass px-3.5 text-[13px] text-muted transition hover:-translate-y-0.5 hover:border-line-strong hover:text-fg">
                   <span className="size-2 rounded-full" style={{ background: c.colors[0] }} aria-hidden />
@@ -173,12 +172,16 @@ export function Hero() {
   )
 }
 
+const GLYPHS = [Coins, Gamepad2, Sparkles, Gift, Star, Zap]
+
 /** Real app logos circling the OshAds mark. Hovering stops the rings so a logo can be clicked. */
 function Orbit({ reduced, logos, featured }: { reduced: boolean; logos: MobileApp[]; featured?: MobileApp }) {
-  // Two rings: radius (% of the stage), seconds per lap, which apps. `logos` lists promoted apps first, so they land on the inner ring.
+  // Two rings of fixed seats: campaign logos take seats first; empty seats show small brand glyphs,
+  // so the orbit is full with one campaign and fills with real logos as campaigns are added.
+  const seats: Array<MobileApp | number> = [...logos.slice(0, 11), ...Array.from({ length: Math.max(0, 11 - logos.length) }, (_, i) => i)]
   const RINGS = [
-    { r: 27, lap: 44, apps: logos.slice(0, 4) },
-    { r: 46, lap: 70, apps: logos.slice(4, 11) },
+    { r: 27, lap: 44, apps: seats.slice(0, 4) },
+    { r: 46, lap: 70, apps: seats.slice(4, 11) },
   ]
   return (
     <motion.div
@@ -206,17 +209,24 @@ function Orbit({ reduced, logos, featured }: { reduced: boolean; logos: MobileAp
         >
           {ring.apps.map((app, i) => {
             const a = (i / ring.apps.length) * Math.PI * 2 + k
+            const Glyph = typeof app === 'number' ? GLYPHS[app % GLYPHS.length] : null
             return (
-              <div key={app.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + ring.r * Math.cos(a)}%`, top: `${50 + ring.r * Math.sin(a)}%` }}>
+              <div key={typeof app === 'number' ? `g${app}` : app.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + ring.r * Math.cos(a)}%`, top: `${50 + ring.r * Math.sin(a)}%` }}>
                 {/* Turns the other way at the same pace, so the logo stays upright. */}
                 <div className="animate-orbit group-hover/orbit:[animation-play-state:paused]" style={{ animationDuration: `${ring.lap}s`, animationDirection: k % 2 ? 'normal' : 'reverse' }}>
+                  {Glyph ? (
+                    <span aria-hidden className={cn('grid place-items-center rounded-full glass-strong text-accent-text shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)]', k ? 'size-8 sm:size-9' : 'size-7 sm:size-8')}>
+                      <Glyph className="size-[45%]" />
+                    </span>
+                  ) : typeof app !== 'number' && (
                   <Link to={`/app/${app.slug}`} aria-label={app.name} title={app.name} className="block transition-transform duration-300 hover:scale-125">
                     <img
                       src={app.iconImage}
                       alt=""
-                      className={cn('max-w-none rounded-[26%] bg-white object-cover shadow-[0_14px_30px_-12px_rgb(0_0_0/0.6)]', app.promoted ? 'ring-2 ring-amber-400' : 'ring-1 ring-white/15', k ? 'size-10 sm:size-12 lg:size-[54px]' : 'size-9 sm:size-11 lg:size-12')}
+                      className={cn('max-w-none rounded-[26%] bg-white object-cover shadow-[0_14px_30px_-12px_rgb(0_0_0/0.6)]', 'ring-1 ring-white/15', k ? 'size-10 sm:size-12 lg:size-[54px]' : 'size-9 sm:size-11 lg:size-12')}
                     />
                   </Link>
+                  )}
                 </div>
               </div>
             )

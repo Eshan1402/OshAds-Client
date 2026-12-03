@@ -70,6 +70,7 @@ test('campaign spend follows its payout model and never exceeds budget', () => {
   assert.equal(analytics.campaignStats({ ...base, payoutModel: 'CPI' } as never).spent, 3) // 1 install × 3
   assert.equal(analytics.campaignStats({ ...base, payoutModel: 'CPC' } as never).spent, 3) // 1 click × 3
   assert.equal(analytics.campaignStats({ ...base, payoutModel: 'CPI', budget: 1 } as never).spent, 1)
+  assert.equal(analytics.campaignStats({ ...base, payoutModel: 'CPI', budget: 0 } as never).spent, 3) // $0 budget = no cap
 })
 
 test('impression batches are stored one row per app and malformed events are refused', () => {

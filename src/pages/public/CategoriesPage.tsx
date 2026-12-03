@@ -26,9 +26,10 @@ export default function CategoriesPage() {
       <section className="container-page py-12 sm:py-16">
         <p className="eyebrow !text-accent-text">Categories</p>
         <h1 className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-fg sm:text-5xl">Browse by category</h1>
-        <p className="mt-3 max-w-xl text-muted">Twelve curated categories. Every app inside has been reviewed for quality, privacy and honest marketing.</p>
+        <p className="mt-3 max-w-xl text-muted">Every app here has a running campaign and has been reviewed for quality, privacy and honest marketing.</p>
         <div ref={grid} className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {categories.map((c) => (
+          {/* Only categories with a running campaign; the rest come back on their own when one starts. */}
+          {categories.filter((c) => !data || data.some((a) => a.category === c.slug)).map((c) => (
             <div key={c.slug} data-reveal>
               <CategoryTile category={c} size="lg" count={data?.filter((a) => a.category === c.slug).length} />
             </div>

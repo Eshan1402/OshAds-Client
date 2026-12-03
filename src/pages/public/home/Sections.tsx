@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, Download, Sparkles } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { categories } from '@/data/categories'
+import { categoryBySlug, categories } from '@/data/categories'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
@@ -62,17 +62,19 @@ export function CampaignTicker() {
   const { data } = useQuery('apps:featured', () => appsService.featured())
   if (!data) return <div className="h-14 border-y border-line" />
   if (!data.length) return null // no campaign running: no ticker
-  const row = [...data, ...data]
+  // Repeat short lists so the strip is always full; more campaigns, more distinct apps scrolling by.
+  const once = Array.from({ length: Math.ceil(10 / data.length) }, () => data).flat()
+  const row = [...once, ...once]
   return (
     <div className="group relative overflow-hidden border-y border-line bg-surface/40 py-3 backdrop-blur-xl" aria-label="Live campaigns">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-bg to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-bg to-transparent" />
       <div className="flex w-max animate-marquee gap-8 group-hover:[animation-play-state:paused]">
         {row.map((a, i) => (
-          <Link key={`${a.id}-${i}`} to={`/app/${a.slug}`} className="flex min-h-10 items-center gap-2.5 text-sm" tabIndex={i >= data.length ? -1 : 0}>
+          <Link key={`${a.id}-${i}`} to={`/app/${a.slug}`} className="flex min-h-10 items-center gap-2.5 text-sm" tabIndex={i >= data.length ? -1 : 0} aria-hidden={i >= data.length || undefined}>
             <AppIcon app={a} size="xs" />
             <span className="font-semibold text-fg">{a.name}</span>
-            <span className="text-subtle">{a.badge ?? 'Featured'}</span>
+            <span className="text-subtle">{a.badge ?? categoryBySlug[a.category]?.name}</span>
             {a.downloads > 0 && <span className="num text-subtle">· {formatDownloads(a.downloads)}</span>}
           </Link>
         ))}
@@ -92,11 +94,11 @@ export function CategoriesSection() {
         id="cat-title"
         eyebrow="Categories"
         title="Find apps by | what matters to you."
-        description="Small-loan apps from our clients, each linked to its official website."
+        description="Apps from our running campaigns, each linked to its official website."
         action={<ButtonLink to="/categories" variant="outline" rightIcon={<ArrowRight className="size-4" />}>All categories</ButtonLink>}
       />
       <div ref={grid} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {categories.map((c) => (
+        {categories.filter((c) => !data || counts(c.slug)).map((c) => (
           <div key={c.slug} data-reveal>
             <CategoryTile category={c} count={counts(c.slug)} />
           </div>
@@ -113,6 +115,8 @@ const exploreFilters: Array<{ value: CategorySlug | 'all'; label: string }> = [
 
 export function ExploreSection() {
   const [cat, setCat] = useState<CategorySlug | 'all'>('all')
+  const all = useQuery('apps:list:all', () => appsService.list()).data
+  const filters = exploreFilters.filter((f) => f.value === 'all' || all?.some((a) => a.category === f.value))
   const { data, error, refetch } = useQuery(`apps:list:${cat}:popular`, () => appsService.list({ category: cat, sort: 'popular' }), { keepPrevious: true })
   return (
     <section className="container-page py-20 sm:py-24" aria-labelledby="explore-title">
@@ -124,7 +128,7 @@ export function ExploreSection() {
         action={<ButtonLink to="/explore" variant="outline" rightIcon={<ArrowRight className="size-4" />}>Explore all apps</ButtonLink>}
       />
       <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0" role="tablist" aria-label="Filter by category">
-        {exploreFilters.map((f) => (
+        {filters.length > 2 && filters.map((f) => (
           <button
             key={f.value}
             role="tab"
@@ -151,7 +155,7 @@ export function ExploreSection() {
                     <AppCard app={a} />
                   </motion.div>
                 ))
-              : Array.from({ length: 8 }).map((_, i) => <AppCardSkeleton key={i} />)}
+              : Array.from({ length: Math.min(8, all?.length ?? 4) }).map((_, i) => <AppCardSkeleton key={i} />)}
           </AnimatePresence>
         </div>
       )}

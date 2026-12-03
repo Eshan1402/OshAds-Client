@@ -26,7 +26,7 @@ export function PlatformChips({ platforms, className }: { platforms: Platform[];
 }
 
 export function CampaignBadgeChip({ app, className }: { app: MobileApp; className?: string }) {
-  const badge = app.badge ?? (app.promoted ? 'Featured' : undefined)
+  const badge = app.badge // every listed app has a running campaign, so only hand-set badges mean anything
   if (!badge) return null
   const reward = badge === 'Reward'
   return (

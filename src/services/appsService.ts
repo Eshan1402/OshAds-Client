@@ -17,7 +17,8 @@ export interface AppQuery {
   includeHidden?: boolean
 }
 
-const isPublic = (a: MobileApp) => a.status === 'live'
+// Visitors only see apps whose campaign is running; the server computes `promoted` on every load.
+const isPublic = (a: MobileApp) => a.status === 'live' && !!a.promoted
 const ageConfirmed = () => {
   try {
     return localStorage.getItem(AGE_KEY) === 'true'

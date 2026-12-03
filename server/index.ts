@@ -165,6 +165,8 @@ function catalogue() {
   if (!catalogueCache || Date.now() - catalogueCache.at > 30_000) catalogueCache = { at: Date.now(), apps: withTrending(allDocs<MobileApp>('apps')) }
   return catalogueCache.apps
 }
+/** What visitors see: live apps with a running campaign. Starting, pausing or ending a campaign adds or removes its app automatically. */
+const listed = () => catalogue().filter((a) => a.status === 'live' && a.promoted)
 
 // Per-IP, per-minute caps on the public endpoints. Generous because mobile carriers put many people behind one IP.
 const LIMITS: Array<[RegExp, (ip: string) => boolean]> = [
@@ -235,7 +237,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   }
 
   if (method === 'GET' && pathname === '/api/public') {
-    const apps = catalogue().filter((a) => a.status === 'live')
+    const apps = listed()
     const clients = allDocs<Client>('clients').map((c) => ({ id: c.id, name: c.name }))
     return send(res, 200, { apps, clients })
   }
@@ -245,7 +247,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   if (method === 'GET' && pathname === '/api/recommendations') {
     const p = url.searchParams
     const limit = Math.min(24, Math.max(1, Number(p.get('limit')) || 8))
-    const picks = recommend(catalogue(), allDocs<Campaign>('campaigns'), {
+    const picks = recommend(listed(), allDocs<Campaign>('campaigns'), {
       interests: list(p.get('interests'), 12) as CategorySlug[],
       viewed: list(p.get('viewed'), 20),
     }, limit)
@@ -417,7 +419,7 @@ function staticFile(res: ServerResponse, pathname: string) {
   }
   const index = join(DIST, 'index.html')
   if (!existsSync(index)) return send(res, 404, { error: 'Site not built. Run npm run build.' })
-  const page = pageFor(safe, catalogue())
+  const page = pageFor(safe, listed())
   res.writeHead(page.status, { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
   res.end(renderPage(readFileSync(index, 'utf8'), page))
 }
@@ -432,11 +434,11 @@ createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' })
     if (url.pathname === '/llms.txt') {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' })
-      return res.end(llmsTxt(catalogue()))
+      return res.end(llmsTxt(listed()))
     }
     if (url.pathname === '/sitemap.xml') {
       res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
-      return res.end(sitemapXml(catalogue()))
+      return res.end(sitemapXml(listed()))
     }
     staticFile(res, url.pathname)
   } catch (e) {

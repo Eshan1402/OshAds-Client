@@ -255,9 +255,9 @@ function EditCampaignModal({ campaign, onClose, onSaved }: { campaign: Campaign;
   const [saving, setSaving] = useState(false)
   const errors = {
     name: name.trim().length < 4 ? 'Name is too short.' : undefined,
-    budget: budget < 0 || (budget > 0 && budget < campaign.spent) ? `Budget can’t be below amount already spent (${formatCurrency(campaign.spent)}).` : undefined,
-    // $0 budget = no cap yet, so a $0 daily cap is fine with it.
-    dailyCap: dailyCap < 0 || (budget > 0 && (dailyCap <= 0 || dailyCap > budget)) ? 'Daily cap must be positive and within budget.' : undefined,
+    // Any amount; $0 = no cap. A budget at or below what's already spent stops the campaign and hides its app.
+    budget: !(budget >= 0) ? 'Budget can’t be negative. Enter 0 for no cap.' : undefined,
+    dailyCap: !(dailyCap >= 0) ? 'Daily cap can’t be negative. Enter 0 for no cap.' : undefined,
     endDate: endDate <= campaign.startDate ? 'End date must be after the start date.' : undefined,
     trackingUrl: trackingUrl && !/^https?:\/\/\S+$/i.test(trackingUrl) ? 'Enter a full web address starting with https://' : undefined,
     postbackUrl: postbackUrl && !/^https?:\/\/\S+$/i.test(postbackUrl) ? 'Enter a full web address starting with https://' : undefined,
@@ -293,8 +293,8 @@ function EditCampaignModal({ campaign, onClose, onSaved }: { campaign: Campaign;
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" error={errors.name} className="sm:col-span-2">{({ id, invalid: inv }) => <Input id={id} invalid={inv} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />}</Field>
-        <Field label="Total budget" error={errors.budget}>{({ id, invalid: inv }) => <Input id={id} invalid={inv} type="number" value={budget} onChange={(e) => setBudget(Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}</Field>
-        <Field label="Daily cap" error={errors.dailyCap}>{({ id, invalid: inv }) => <Input id={id} invalid={inv} type="number" value={dailyCap} onChange={(e) => setDailyCap(Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}</Field>
+        <Field label="Total budget" error={errors.budget} hint={budget > 0 && budget <= campaign.spent ? `At or below the ${formatCurrency(campaign.spent)} already spent: the campaign stops and its app leaves the site.` : 'Any amount. 0 = no cap.'}>{({ id, invalid: inv }) => <Input id={id} invalid={inv} type="number" value={budget} onChange={(e) => setBudget(Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}</Field>
+        <Field label="Daily cap" error={errors.dailyCap} hint="0 = no cap.">{({ id, invalid: inv }) => <Input id={id} invalid={inv} type="number" value={dailyCap} onChange={(e) => setDailyCap(Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}</Field>
         <Field label={`Bid (${campaign.payoutModel})`}>{({ id }) => <Input id={id} type="number" step={0.05} value={bid} onChange={(e) => setBid(Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}</Field>
         <Field label="End date" error={errors.endDate}>{({ id, invalid: inv }) => <Input id={id} invalid={inv} type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}</Field>
         <Field label="Tracking URL" error={errors.trackingUrl} hint="Visitors who tap Download are sent here while the campaign is live. {click_id} and {cid} are filled in." className="sm:col-span-2">

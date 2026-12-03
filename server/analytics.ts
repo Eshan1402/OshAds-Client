@@ -140,7 +140,7 @@ export function campaignStats(c: Campaign, w?: Window) {
   if (from > to) return { impressions: 0, clicks: 0, downloads: 0, revenue: 0, spent: 0 }
   const t = sumPoints(series({ from, to }, [c.appId]))
   const units = { CPI: t.downloads, CPA: t.downloads, CPC: t.clicks, CPM: t.impressions / 1000 }[c.payoutModel] ?? 0
-  const spent = Math.round(Math.min(units * c.bid, c.budget) * 100) / 100
+  const spent = Math.round((c.budget > 0 ? Math.min(units * c.bid, c.budget) : units * c.bid) * 100) / 100 // $0 budget = no cap
   return { impressions: t.impressions, clicks: t.clicks, downloads: t.downloads, revenue: spent, spent }
 }
 

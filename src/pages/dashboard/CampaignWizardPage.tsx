@@ -104,10 +104,10 @@ function validate(step: number, f: FormState): Errors {
     if (!f.devices.length) e.devices = 'Choose at least one device type.'
   }
   if (step === 4) {
-    if (!(f.budget >= 1000)) e.budget = 'Minimum campaign budget is $1,000.'
+    // Any amount: $0 means no cap, so the campaign runs until its end date or until paused.
+    if (!(f.budget >= 0)) e.budget = 'Budget can’t be negative. Enter 0 for no cap.'
     if (!(f.bid > 0)) e.bid = 'Bid must be greater than $0.'
-    if (!(f.dailyCap > 0)) e.dailyCap = 'Set a daily spend cap.'
-    else if (f.dailyCap > f.budget) e.dailyCap = 'Daily cap can’t exceed the total budget.'
+    if (!(f.dailyCap >= 0)) e.dailyCap = 'Daily cap can’t be negative. Enter 0 for no cap.'
     if (!f.startDate) e.startDate = 'Choose a start date.'
     if (!f.endDate || f.endDate <= f.startDate) e.endDate = 'End date must be after the start date.'
   }
@@ -380,8 +380,8 @@ export default function CampaignWizardPage() {
                   {step === 4 && (
                     <div className="grid max-w-2xl gap-5">
                       <div className="grid gap-5 sm:grid-cols-2">
-                        <Field label="Total budget (USD)" required error={errors.budget}>
-                          {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={1000} step={500} value={f.budget} onChange={(e) => set('budget', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
+                        <Field label="Total budget (USD)" required error={errors.budget} hint="Any amount. 0 = no cap.">
+                          {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={0} step="any" value={f.budget} onChange={(e) => set('budget', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
                         </Field>
                         <Field label="Payout model">
                           {() => <SegmentedControl label="Payout model" value={f.payoutModel} onChange={(v) => set('payoutModel', v)} options={(['CPI', 'CPA', 'CPC', 'CPM'] as const).map((v) => ({ value: v, label: v }))} />}
@@ -389,8 +389,8 @@ export default function CampaignWizardPage() {
                         <Field label={`Bid per ${f.payoutModel === 'CPI' ? 'install' : f.payoutModel === 'CPA' ? 'action' : f.payoutModel === 'CPC' ? 'click' : '1,000 impressions'}`} required error={errors.bid}>
                           {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={0.01} step={0.05} value={f.bid} onChange={(e) => set('bid', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
                         </Field>
-                        <Field label="Daily spend cap" required error={errors.dailyCap}>
-                          {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={1} step={50} value={f.dailyCap} onChange={(e) => set('dailyCap', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
+                        <Field label="Daily spend cap" required error={errors.dailyCap} hint="0 = no cap.">
+                          {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={0} step="any" value={f.dailyCap} onChange={(e) => set('dailyCap', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
                         </Field>
                         <Field label="Start date" required error={errors.startDate}>
                           {({ id, invalid }) => <Input id={id} invalid={invalid} type="date" min={today} value={f.startDate} onChange={(e) => set('startDate', e.target.value)} />}
