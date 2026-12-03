@@ -234,7 +234,7 @@ export default function AppDetailPage() {
           </Reveal>
 
           {(app.benefits.length > 0 || app.ratingCount > 0) && <Reveal>
-            <section aria-labelledby="why-title" className="rounded-[24px] glass p-6 sm:p-8">
+            <section aria-labelledby="why-title" className="rounded-2xl glass p-6 sm:p-8">
               <h2 id="why-title" className="font-display text-2xl font-bold tracking-tight text-fg">Why you’ll like it</h2>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {[...app.benefits, ...(app.ratingCount > 0 ? [`Rated ${app.rating.toFixed(1)}★ by ${formatCompact(app.ratingCount)} people`] : [])].map((b, i) => (
@@ -261,7 +261,7 @@ export default function AppDetailPage() {
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {app.features.map((f, i) => (
                 <Reveal key={f.title} delay={i * 0.06}>
-                  <div className="group h-full rounded-[20px] glass p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+                  <div className="group h-full rounded-2xl glass p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
                     <span className="grid size-11 place-items-center rounded-xl text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" style={{ background: `linear-gradient(145deg, ${app.colors[0]}, ${app.colors[1]})` }}>
                       <DynamicIcon name={f.icon} className="size-5" />
                     </span>
@@ -275,7 +275,7 @@ export default function AppDetailPage() {
 
           {app.ratingCount > 0 && <section aria-labelledby="rating-title">
             <h2 id="rating-title" className="font-display text-2xl font-bold tracking-tight text-fg">Ratings</h2>
-            <div className="mt-5 flex flex-col gap-8 rounded-[24px] glass p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="mt-5 flex flex-col gap-8 rounded-2xl glass p-6 sm:flex-row sm:items-center sm:p-8">
               <div className="text-center sm:w-44">
                 <p className="num font-display text-6xl font-extrabold tracking-tighter text-fg">{app.rating.toFixed(1)}</p>
                 <Stars value={app.rating} size={18} className="mt-2" />
@@ -298,7 +298,7 @@ export default function AppDetailPage() {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[20px] glass p-5">
+          <div className="rounded-2xl glass p-5">
             <div className="flex items-center gap-3">
               <AppIcon app={app} size="md" />
               <div>
@@ -323,7 +323,7 @@ export default function AppDetailPage() {
               ))}
             </dl>
           </div>
-          <div className="rounded-[20px] border border-line bg-surface-2/50 p-5 text-[13px] leading-relaxed text-muted">
+          <div className="rounded-2xl border border-line bg-surface-2/50 p-5 text-[13px] leading-relaxed text-muted">
             <p className="font-semibold text-fg">Why you’re seeing this</p>
             <p className="mt-1">{app.name} is a sponsored campaign from {app.developer}. Our team reviewed it for quality and privacy before featuring it.</p>
             <Link to="/about#trust" className="mt-2 inline-flex items-center gap-1 font-medium text-accent-text hover:underline">How we review apps <ExternalLink className="size-3" /></Link>
@@ -335,7 +335,7 @@ export default function AppDetailPage() {
         <div className="container-page">
           <h2 id="similar-title" className="font-display text-2xl font-bold tracking-tight text-fg">Similar apps</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {similar.data ? similar.data.map((a) => <AppCard key={a.id} app={a} />) : Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-[20px]" />)}
+            {similar.data ? similar.data.map((a) => <AppCard key={a.id} app={a} />) : Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-2xl" />)}
           </div>
         </div>
       </section>
@@ -372,7 +372,7 @@ function DetailSkeleton() {
     <div className="container-page py-12" aria-busy="true" aria-label="Loading app">
       <Skeleton className="h-4 w-48" />
       <div className="mt-8 flex gap-5">
-        <Skeleton className="size-24 rounded-[26px]" />
+        <Skeleton className="size-24 rounded-2xl" />
         <div className="flex-1 space-y-3 pt-2">
           <Skeleton className="h-10 w-1/2" />
           <Skeleton className="h-4 w-1/3" />

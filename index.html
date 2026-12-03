@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>OshAds — Discover apps worth installing</title>
     <meta name="description" content="OshAds app discovery: explore trending mobile apps, exclusive campaigns and picks selected for you. Driven by results." />
-    <meta name="theme-color" content="#0A0D14" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400..700&family=Fraunces:ital,opsz,wght@1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
     <script>
       try {
         var t = localStorage.getItem('adwin:theme') || 'system';
-        var d = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        // The public site is always light; only the staff dashboard follows the theme setting.
+        var staff = /^\/(dashboard|login)/.test(location.pathname);
+        var d = staff && (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
         document.documentElement.classList.toggle('dark', d);
       } catch (e) {}
     </script>

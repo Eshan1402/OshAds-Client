@@ -34,7 +34,7 @@ export function ScreenshotGallery({ app }: { app: MobileApp }) {
               key={i}
               onClick={() => setOpen(i)}
               data-cursor="Zoom"
-              className="group relative w-[200px] shrink-0 snap-start overflow-hidden rounded-[24px] p-4 pb-0 text-left sm:w-[220px]"
+              className="group relative w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl p-4 pb-0 text-left sm:w-[220px]"
               style={{ background: `linear-gradient(165deg, ${app.colors[0]}, ${app.colors[1]})` }}
               aria-label={`Open screenshot ${i + 1}: ${feature.title}`}
             >

@@ -14,43 +14,27 @@ export const CategoryTile = memo(function CategoryTile({
   count?: number
   size?: 'md' | 'lg'
 }) {
-  const [a, b] = category.colors
   return (
     <Link
       to={`/categories/${category.slug}`}
-      data-cursor="Open"
       className={cn(
-        'group relative flex flex-col justify-between overflow-hidden rounded-[20px] glass p-4 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-transparent hover:shadow-lg',
+        'group flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-[0_16px_32px_-24px_rgb(11_21_38/0.45)]',
         size === 'lg' ? 'min-h-40 sm:p-5' : 'min-h-32',
       )}
     >
-      <span
-        className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: `linear-gradient(150deg, ${a}, ${b})` }}
-        aria-hidden
-      />
-      <span
-        className="absolute -right-6 -top-6 size-24 rounded-full opacity-[0.14] transition-transform duration-500 group-hover:scale-150 group-hover:opacity-20"
-        style={{ background: a }}
-        aria-hidden
-      />
-      <span
-        className="relative grid size-10 place-items-center rounded-xl text-white shadow-sm transition-transform duration-300 ease-[var(--ease-spring)] group-hover:rotate-[-8deg] group-hover:scale-110 group-hover:bg-white/20"
-        style={{ background: `linear-gradient(145deg, ${a}, ${b})` }}
-      >
-        <DynamicIcon name={category.icon} className="size-5" strokeWidth={2.2} />
+      {/* The category's own colour, used once and softly, so tiles stay calm side by side. */}
+      <span className="grid size-10 place-items-center rounded-xl" style={{ background: `${category.colors[0]}1f`, color: category.colors[1] }}>
+        <DynamicIcon name={category.icon} className="size-5" />
       </span>
-      <span className="relative mt-4">
-        <span className="flex items-center justify-between font-display text-[15px] font-bold text-fg transition-colors group-hover:text-white">
+      <span className="mt-4">
+        <span className="flex items-center justify-between text-[15px] font-bold text-fg">
           {category.name}
-          <ArrowRight className="size-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+          <ArrowRight className="size-4 text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
         </span>
         {size === 'lg' ? (
-          <span className="mt-1 line-clamp-2 block text-xs text-subtle transition-colors group-hover:text-white/80">{category.description}</span>
+          <span className="mt-1 line-clamp-2 block text-xs text-subtle">{category.description}</span>
         ) : (
-          count !== undefined && (
-            <span className="num mt-0.5 block text-xs text-subtle transition-colors group-hover:text-white/80">{count} apps</span>
-          )
+          count !== undefined && <span className="num mt-0.5 block text-xs text-subtle">{count} apps</span>
         )}
       </span>
     </Link>

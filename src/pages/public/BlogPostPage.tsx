@@ -1,14 +1,13 @@
 import { ArrowLeft, FileX } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { postCategories, posts } from '@/data/posts'
+import { postCategories, posts, readMinutes } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatDate } from '@/utils/format'
 import { EmptyState } from '@/components/ui/Feedback'
 import { ButtonLink } from '@/components/ui/Button'
 import { PageTransition } from '@/components/layout/PageTransition'
 import { Markdown } from '@/components/content/Markdown'
-import { readMinutes } from './BlogPage'
 
 export default function BlogPostPage() {
   const { slug } = useParams()

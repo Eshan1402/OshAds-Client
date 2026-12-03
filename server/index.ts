@@ -26,6 +26,7 @@ import { extname, join, normalize, resolve } from 'node:path'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { campaignRunning, recommend } from '../src/lib/recommend'
 import { AGE_GATED } from '../src/data/apps'
+import { LEAD_INTERESTS } from '../src/data/leads'
 import type { Campaign, CategorySlug, Client, MobileApp, Permission } from '../src/types'
 import * as auth from './auth'
 import * as google from './google'
@@ -170,6 +171,7 @@ const listed = () => catalogue().filter((a) => a.status === 'live' && a.promoted
 
 // Per-IP, per-minute caps on the public endpoints. Generous because mobile carriers put many people behind one IP.
 const LIMITS: Array<[RegExp, (ip: string) => boolean]> = [
+  [/^\/api\/leads$/, limiter(5, 60 * 60_000)], // brand enquiry form: 5 an hour per IP
   [/^\/api\/events$/, limiter(600, 60_000)],
   [/^\/api\/click$/, limiter(30, 60_000)],
   [/^\/api\/(consent|wallet\/)/, limiter(60, 60_000)],
@@ -224,6 +226,36 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
     if (!/^[\w-]{8,64}$/.test(clickId) || !/^[a-z_]{1,32}$/.test(event) || !(payout >= 0 && payout <= 100_000)) throw new HttpError(400, 'Check click_id, event and payout')
     if (!rewards.confirmConversion(clickId, event, payout, 'postback')) throw new HttpError(404, 'Unknown click_id')
     return send(res, 200, { ok: true })
+  }
+
+  // Brand enquiries from /brands. Stored as a dashboard notification, so the team sees them in the inbox.
+  if (method === 'POST' && pathname === '/api/leads') {
+    const b = await readJson<Record<string, unknown>>(req, 8 * 1024)
+    if (typeof b.website === 'string' && b.website) return send(res, 201, { ok: true }) // honeypot: only bots fill the hidden field
+    const text = (key: string, label: string, max: number, required = true) => {
+      const v = typeof b[key] === 'string' ? (b[key] as string).trim() : ''
+      if ((required && !v) || v.length > max) throw new HttpError(400, `Please check the ${label} field.`)
+      return v
+    }
+    const name = text('name', 'name', 100)
+    const email = text('email', 'email', 200)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Please enter a valid work email.')
+    const company = text('company', 'company', 120)
+    const appLink = text('appLink', 'app link', 300, false)
+    if (appLink && !isWebUrl(appLink)) throw new HttpError(400, 'The app link must start with https://')
+    const interest = text('interest', 'interest', 40)
+    if (!(LEAD_INTERESTS as readonly string[]).includes(interest)) throw new HttpError(400, 'Please choose what you need help with.')
+    const message = text('message', 'message', 2000, false)
+    putDoc('notifications', {
+      id: `ntf_${randomBytes(6).toString('hex')}`,
+      kind: 'client',
+      title: `New brand enquiry: ${company}`,
+      body: [`${name} <${email}>`, interest, appLink, message].filter(Boolean).join(' · '),
+      createdAt: new Date().toISOString(),
+      read: false,
+      severity: 'info',
+    })
+    return send(res, 201, { ok: true })
   }
 
   if (method === 'POST' && pathname === '/api/consent') {

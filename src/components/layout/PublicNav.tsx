@@ -7,111 +7,112 @@ import { cn } from '@/utils/cn'
 import { AccountMenu, requestSignOut } from '@/components/auth/SignOut'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
-import { Kbd } from '@/components/ui/Misc'
 import { useFocusTrap } from '@/components/ui/Modal'
 import { searchStore } from '@/components/search/searchStore'
-import { ThemeToggle } from './ThemeToggle'
 
-const links = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/explore', label: 'Explore' },
-  { to: '/trending', label: 'Trending' },
-  { to: '/categories', label: 'Categories' },
-  { to: '/blog', label: 'Blog' },
-  { to: '/rewards', label: 'Rewards' },
-  { to: '/about', label: 'About' },
-]
+type Audience = 'users' | 'brands'
+
+/** Each side of the site gets its own menu: people looking for apps, and brands looking for installs. */
+const LINKS: Record<Audience, Array<{ to: string; label: string; end?: boolean }>> = {
+  users: [
+    { to: '/explore', label: 'Explore' },
+    { to: '/categories', label: 'Categories' },
+    { to: '/#games', label: 'Games' },
+    { to: '/rewards', label: 'Rewards' },
+    { to: '/blog', label: 'Guides' },
+  ],
+  brands: [
+    { to: '/brands#services', label: 'Services' },
+    { to: '/brands#how', label: 'How it works' },
+    { to: '/brands#coverage', label: 'Coverage' },
+    { to: '/brands#contact', label: 'Contact' },
+  ],
+}
+
+export const audienceOf = (pathname: string): Audience => (pathname.startsWith('/brands') ? 'brands' : 'users')
+
+/** The "For users | For brands" switch. Each half is a real link, so it works without JavaScript and is crawlable. */
+function AudienceSwitch({ audience, className }: { audience: Audience; className?: string }) {
+  return (
+    <div className={cn('rounded-lg border border-line bg-surface-2 p-0.5 text-[13px] font-semibold', className)} role="group" aria-label="Site for">
+      {(['users', 'brands'] as const).map((a) => (
+        <Link
+          key={a}
+          to={a === 'users' ? '/' : '/brands'}
+          aria-current={audience === a ? 'page' : undefined}
+          className={cn(
+            'rounded-md px-3 py-1.5 transition-colors duration-200',
+            audience === a ? 'bg-surface text-fg shadow-[0_1px_2px_rgb(11_21_38/0.08)]' : 'text-muted hover:text-fg',
+          )}
+        >
+          {a === 'users' ? 'For users' : 'For brands'}
+        </Link>
+      ))}
+    </div>
+  )
+}
 
 export function PublicNav() {
-  const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const { isAuthenticated } = useAuth()
   const location = useLocation()
+  const audience = audienceOf(location.pathname)
+  const links = LINKS[audience]
   const sheet = useRef<HTMLDivElement>(null)
   useFocusTrap(mobileOpen, sheet, () => setMobileOpen(false))
+  useEffect(() => setMobileOpen(false), [location.pathname, location.hash])
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => setMobileOpen(false), [location.pathname])
+  const isActive = (to: string) => {
+    const [path, hash] = to.split('#')
+    return hash ? location.pathname === path && location.hash === `#${hash}` : location.pathname === path || location.pathname.startsWith(`${path}/`)
+  }
 
   return (
-    <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-semibold">
         Skip to content
       </a>
-      {/* Transparent over the hero; becomes a floating, glossy glass pill once the page scrolls. */}
-      <nav
-        aria-label="Main"
-        className={cn(
-          'relative mx-auto flex h-14 items-center gap-6 rounded-2xl px-3 transition-[max-width,background-color,box-shadow,border-color,backdrop-filter] duration-500 ease-[var(--ease-out-expo)] sm:px-5',
-          scrolled ? 'glass-strong max-w-[1200px]' : 'max-w-[1280px] border border-transparent',
-        )}
-      >
-        {scrolled && (
-          // Specular streak along the top edge — the "gloss".
-          <span className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent dark:via-white/25" aria-hidden />
-        )}
-        <Link to="/" aria-label="OshAds home" className="flex min-h-11 shrink-0 items-center">
-          <Logo />
+      <nav aria-label="Main" className="container-page mx-auto flex h-16 max-w-[1200px] items-center gap-6">
+        <Link to={audience === 'brands' ? '/brands' : '/'} aria-label="OshAds home" className="flex min-h-11 shrink-0 items-center">
+          <Logo className="h-9" />
         </Link>
+        <AudienceSwitch audience={audience} className="hidden md:inline-flex" />
 
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink
                 to={l.to}
-                end={l.end}
-                className={({ isActive }) =>
-                  cn('relative isolate block rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors', isActive ? 'text-fg' : 'text-muted hover:text-fg')
-                }
+                className={cn('block rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive(l.to) ? 'text-fg' : 'text-muted hover:text-fg')}
+                aria-current={isActive(l.to) ? 'page' : undefined}
               >
-                {({ isActive }) => (
-                  <>
-                    {l.label}
-                    {isActive && (
-                      <motion.span layoutId="nav-active" className="glass absolute inset-0 -z-10 rounded-full !shadow-none" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
-                    )}
-                  </>
-                )}
+                {l.label}
               </NavLink>
             </li>
           ))}
         </ul>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          <button
-            onClick={searchStore.open}
-            className="glass group hidden h-9 w-56 items-center gap-2 rounded-full px-3.5 text-sm text-subtle transition hover:text-muted xl:flex"
-            aria-label="Search apps"
-          >
-            <Search className="size-4" aria-hidden />
-            Search apps…
-            <span className="ml-auto flex gap-0.5"><Kbd>⌘</Kbd><Kbd>K</Kbd></span>
-          </button>
-          <button onClick={searchStore.open} className="grid size-11 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg sm:size-10 xl:hidden" aria-label="Search apps">
-            <Search className="size-[18px]" />
-          </button>
-          <ThemeToggle />
-          <div className="hidden sm:block">
+        <div className="ml-auto flex items-center gap-2">
+          {audience === 'users' && (
+            <button onClick={searchStore.open} className="grid size-10 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-fg" aria-label="Search apps">
+              <Search className="size-[18px]" />
+            </button>
+          )}
+          <div className="hidden items-center gap-2 sm:flex">
             {isAuthenticated ? (
-              <div className="flex items-center gap-1.5">
-                <ButtonLink to="/dashboard" size="sm" variant="secondary" className="rounded-full" leftIcon={<LayoutDashboard className="size-3.5" />}>
+              <>
+                <ButtonLink to="/dashboard" size="sm" variant="outline" leftIcon={<LayoutDashboard className="size-3.5" />}>
                   Dashboard
                 </ButtonLink>
                 <AccountMenu variant="public" />
-              </div>
+              </>
+            ) : audience === 'brands' ? (
+              <ButtonLink to="/brands#contact" size="sm">Talk to us</ButtonLink>
             ) : (
-              <ButtonLink to="/login" size="sm" variant="secondary" className="rounded-full px-4">
-                Manager login
-              </ButtonLink>
+              <Link to="/login" className="px-2 text-sm font-medium text-muted transition-colors hover:text-fg">Manager login</Link>
             )}
           </div>
-          <button onClick={() => setMobileOpen(true)} className="grid size-11 place-items-center rounded-full text-fg transition hover:bg-surface-2 sm:size-10 lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
+          <button onClick={() => setMobileOpen(true)} className="grid size-10 place-items-center rounded-lg text-fg transition hover:bg-surface-2 lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
             <MenuIcon className="size-5" />
           </button>
         </div>
@@ -124,54 +125,57 @@ export function PublicNav() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-50 flex flex-col bg-bg/70 backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
+            className="fixed inset-0 z-50 flex flex-col bg-white lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
           >
-            <div className="container-page flex h-16 items-center justify-between">
-              <Logo />
-              <button onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-[10px] text-fg hover:bg-surface-2" aria-label="Close menu">
+            <div className="container-page flex h-16 items-center justify-between border-b border-line">
+              <Logo className="h-9" />
+              <button onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-lg text-fg hover:bg-surface-2" aria-label="Close menu">
                 <X className="size-5" />
               </button>
             </div>
-            <div className="container-page mt-2">
-              <button
-                onClick={() => {
-                  setMobileOpen(false)
-                  searchStore.open()
-                }}
-                className="flex h-12 w-full items-center gap-3 rounded-xl glass px-4 text-subtle"
-              >
-                <Search className="size-5" /> Search apps, categories…
-              </button>
+            <div className="container-page mt-5">
+              <AudienceSwitch audience={audience} className="flex w-full [&>a]:flex-1 [&>a]:text-center" />
             </div>
-            <ul className="container-page mt-6 flex flex-col">
-              {links.map((l, i) => (
-                <motion.li key={l.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i + 0.05 }}>
-                  <NavLink
-                    to={l.to}
-                    end={l.end}
-                    className={({ isActive }) =>
-                      cn('flex items-center justify-between border-b border-line py-4 font-display text-2xl font-bold tracking-tight', isActive ? 'text-accent-text' : 'text-fg')
-                    }
-                  >
+            <ul className="container-page mt-4 flex flex-col">
+              {links.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className={cn('flex items-center justify-between border-b border-line py-4 text-lg font-semibold', isActive(l.to) ? 'text-accent-text' : 'text-fg')}>
                     {l.label}
-                    <ArrowRight className="size-5 text-subtle" />
-                  </NavLink>
-                </motion.li>
+                    <ArrowRight className="size-4 text-subtle" />
+                  </Link>
+                </li>
               ))}
+              {audience === 'users' && (
+                <li>
+                  <button
+                    onClick={() => {
+                      setMobileOpen(false)
+                      searchStore.open()
+                    }}
+                    className="flex w-full items-center justify-between border-b border-line py-4 text-lg font-semibold text-fg"
+                  >
+                    Search apps
+                    <Search className="size-4 text-subtle" />
+                  </button>
+                </li>
+              )}
             </ul>
-            <div className="container-page mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-              <ButtonLink to={isAuthenticated ? '/dashboard' : '/login'} size="lg" variant="secondary" className="w-full">
+            <div className="container-page mt-auto space-y-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+              {audience === 'brands' && !isAuthenticated && (
+                <ButtonLink to="/brands#contact" size="lg" className="w-full">Talk to us</ButtonLink>
+              )}
+              <ButtonLink to={isAuthenticated ? '/dashboard' : '/login'} size="lg" variant="outline" className="w-full">
                 {isAuthenticated ? 'Open dashboard' : 'Manager login'}
               </ButtonLink>
               {isAuthenticated && (
                 <Button
                   variant="ghost"
                   size="lg"
-                  className="mt-2 w-full text-danger hover:bg-danger-soft hover:text-danger"
+                  className="w-full text-danger hover:bg-danger-soft hover:text-danger"
                   leftIcon={<LogOut className="size-4" />}
                   onClick={() => {
                     setMobileOpen(false)

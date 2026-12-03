@@ -36,7 +36,7 @@ export default function AboutPage() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {pillars.map((p, i) => (
               <Reveal key={p.title} delay={i * 0.06}>
-                <div className="h-full rounded-[20px] glass p-6">
+                <div className="h-full rounded-2xl glass p-6">
                   <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-text">{p.icon}</span>
                   <h3 className="mt-4 font-display text-lg font-bold text-fg">{p.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.body}</p>
@@ -63,7 +63,7 @@ export default function AboutPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {forPublishers.map((p) => (
-              <div key={p.title} className="rounded-[20px] glass p-5">
+              <div key={p.title} className="rounded-2xl glass p-5">
                 <span className="text-accent-text">{p.icon}</span>
                 <h3 className="mt-3 font-display font-bold text-fg">{p.title}</h3>
                 <p className="mt-1 text-sm text-muted">{p.body}</p>
@@ -74,7 +74,7 @@ export default function AboutPage() {
       </section>
 
       <section id="privacy" className="container-page pb-20 text-sm text-muted">
-        <div className="rounded-[20px] glass p-6">
+        <div className="rounded-2xl glass p-6">
           <h2 className="font-display text-lg font-bold text-fg">Privacy & terms</h2>
           <div className="mt-2 max-w-3xl space-y-2">
             <p>

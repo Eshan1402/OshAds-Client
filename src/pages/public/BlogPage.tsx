@@ -1,6 +1,6 @@
 import { Flame, Gamepad2, ShieldCheck, Smartphone, Wallet } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { postCategories, posts, type Post, type PostCategory } from '@/data/posts'
+import { postCategories, posts, readMinutes, type Post, type PostCategory } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useQuery } from '@/hooks/useQuery'
 import { track } from '@/lib/track'
@@ -12,12 +12,11 @@ const ICONS = { safety: ShieldCheck, money: Wallet, guides: Smartphone, games: G
 const nameOf = (c: PostCategory) => postCategories.find((p) => p.slug === c)!.name
 const newest = [...posts].sort((a, b) => b.date.localeCompare(a.date))
 
-export const readMinutes = (p: Post) => Math.max(1, Math.round(p.body.split(/\s+/).length / 200))
 
 function PostCard({ post }: { post: Post }) {
   const Icon = ICONS[post.category]
   return (
-    <Link to={`/blog/${post.slug}`} className="group flex flex-col rounded-[20px] border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md">
+    <Link to={`/blog/${post.slug}`} className="group flex flex-col rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md">
       <span className="flex items-center gap-2 text-xs font-medium text-accent-text">
         <span className="grid size-8 place-items-center rounded-lg bg-accent-soft"><Icon className="size-4" aria-hidden /></span>
         {nameOf(post.category)}

@@ -7,6 +7,7 @@ import { ProtectedRoute } from './ProtectedRoute'
 
 // Public
 const HomePage = lazy(() => import('@/pages/public/HomePage'))
+const BrandsPage = lazy(() => import('@/pages/public/BrandsPage'))
 const ExplorePage = lazy(() => import('@/pages/public/ExplorePage'))
 const TrendingPage = lazy(() => import('@/pages/public/TrendingPage'))
 const CategoriesPage = lazy(() => import('@/pages/public/CategoriesPage'))
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       { path: '/search', element: <SearchPage /> },
       { path: '/blog', element: <BlogPage /> },
       { path: '/blog/:slug', element: <BlogPostPage /> },
+      { path: '/brands', element: <BrandsPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/rewards', element: <RewardsPage /> },
       { path: '*', element: <NotFoundPage /> },

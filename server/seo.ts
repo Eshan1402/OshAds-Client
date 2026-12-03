@@ -54,6 +54,19 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
         'Personalisation runs on your device. No account, no cross-site tracking, no selling of personal data.',
       ].map(esc))}<h2>For app makers</h2><p>${esc('Launch install, engagement and reactivation campaigns on CPI, CPA or CPC models with fraud filtering built in. Users arrive looking for apps, not interrupted by them, with live reporting on impressions, clicks, installs and conversion by campaign, country and device, and postbacks to AppsFlyer, Adjust, Branch, Singular and more.')}</p><p>${link('/explore', 'Explore apps')} · ${link('/blog', 'Read our guides')}</p>`,
   },
+  '/brands': {
+    title: `Grow your app with OshAds · ${NAME}`,
+    h1: 'Grow your app with people already looking',
+    description: 'OshAds puts your app in front of people comparing apps. Install, engagement and reactivation campaigns priced per install, action, click or impression.',
+    body: () =>
+      `<h2>What we do for your app</h2>${list([
+        'Install campaigns, priced per confirmed install (CPI) or per action (CPA).',
+        'Engagement and reactivation campaigns for users who stopped using your app.',
+        'Clicks and reach on CPC or CPM.',
+        'Live reporting by country and device, with postbacks to AppsFlyer, Adjust, Branch and Singular.',
+        'A campaign manager who plans and tunes your campaigns with you.',
+      ].map(esc))}<h2>How it works</h2>${list(['Tell us your goal.', 'We launch your campaign.', 'Track every install through your own attribution partner.'].map(esc))}<p>${link('/brands#contact', 'Talk to us')}</p>`,
+  },
   '/rewards': {
     title: `Rewards · ${NAME}`,
     h1: 'Earn Osh coins',
@@ -196,7 +209,7 @@ export function llmsTxt(apps: MobileApp[]) {
 /** sitemap.xml from the live catalogue, so apps added in the dashboard reach search engines without a rebuild. */
 export function sitemapXml(apps: MobileApp[], today = new Date().toISOString().slice(0, 10)) {
   const urls = [
-    ...['/', '/explore', '/trending', '/categories', '/blog', '/about', '/rewards'].map((p) => [p, today]),
+    ...['/', '/brands', '/explore', '/trending', '/categories', '/blog', '/about', '/rewards'].map((p) => [p, today]),
     ...categories.map((c) => [`/categories/${c.slug}`, today]),
     ...posts.map((p) => [`/blog/${p.slug}`, p.date]),
     ...apps.filter((a) => a.status === 'live').map((a) => [`/app/${a.slug}`, a.updatedAt.slice(0, 10)]),

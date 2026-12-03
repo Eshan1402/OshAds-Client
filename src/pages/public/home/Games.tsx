@@ -4,7 +4,7 @@ import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { cn } from '@/utils/cn'
 import { track } from '@/lib/track'
 import { Skeleton } from '@/components/ui/Feedback'
-import { Eyebrow, SplitReveal } from '@/components/motion/SplitReveal'
+import { SectionHeader } from './Sections'
 
 // Each game is its own chunk: only the one being played is downloaded and running.
 const GAMES: Array<{ id: string; name: string; blurb: string; icon: ReactNode; Comp: React.LazyExoticComponent<() => ReactNode> }> = [
@@ -23,16 +23,9 @@ export function GamesSection() {
   const [played, setPlayed] = useState(false) // nothing loads until the visitor picks or starts a game
 
   return (
-    <section id="games" className="container-page py-20 sm:py-24" aria-labelledby="games-title">
-      <div className="mb-10 max-w-2xl">
-        <Eyebrow>Take a break</Eyebrow>
-        <SplitReveal
-          id="games-title"
-          className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-fg sm:text-[52px]"
-          lines={['Play a quick', { text: 'game.', className: 'font-serif font-normal italic text-gradient-brand' }]}
-        />
-        <p className="mt-3 text-muted">Seven quick games, free, no sign-up. Your best scores are saved in this browser.</p>
-      </div>
+    <section id="games" className="scroll-mt-20 border-y border-line bg-surface-2" aria-labelledby="games-title">
+      <div className="container-page mx-auto max-w-[1200px] py-20 sm:py-24">
+      <SectionHeader id="games-title" title="Play a quick | game." description="Seven free games, no download and no sign-up. Your best scores are saved in this browser." />
 
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none lg:flex-col lg:overflow-visible" role="tablist" aria-label="Games">
@@ -63,7 +56,7 @@ export function GamesSection() {
 
         <div
           key={game.id}
-          className="min-w-0 animate-fade-up touch-manipulation rounded-[24px] border border-line bg-surface p-4 [-webkit-tap-highlight-color:transparent] sm:p-6"
+          className="min-w-0 animate-fade-up touch-manipulation rounded-2xl border border-line bg-surface p-4 [-webkit-tap-highlight-color:transparent] sm:p-6"
           role="tabpanel"
           aria-label={game.name}
         >
@@ -90,6 +83,7 @@ export function GamesSection() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </section>
   )

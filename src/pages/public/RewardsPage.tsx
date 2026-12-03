@@ -34,17 +34,17 @@ export default function RewardsPage() {
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-[20px] glass p-5">
+          <div className="rounded-2xl glass p-5">
             <p className="flex items-center gap-1.5 text-xs font-medium text-subtle"><Coins className="size-3.5" /> Balance</p>
             <p className="num mt-2 font-display text-4xl font-bold text-fg">{wallet.data ? formatNumber(wallet.data.balance) : '—'}</p>
             <p className="mt-1 text-xs text-muted">Osh coins ready to use</p>
           </div>
-          <div className="rounded-[20px] glass p-5">
+          <div className="rounded-2xl glass p-5">
             <p className="flex items-center gap-1.5 text-xs font-medium text-subtle"><Hourglass className="size-3.5" /> Pending</p>
             <p className="num mt-2 font-display text-4xl font-bold text-fg">{wallet.data ? formatNumber(wallet.data.pending) : '—'}</p>
             <p className="mt-1 text-xs text-muted">Waiting for install confirmation</p>
           </div>
-          <div className="rounded-[20px] border border-dashed border-line-strong p-5">
+          <div className="rounded-2xl border border-dashed border-line-strong p-5">
             <p className="flex items-center gap-1.5 text-xs font-medium text-subtle"><Ticket className="size-3.5" /> Coupons</p>
             <p className="mt-2 font-display text-xl font-bold text-fg">Coming soon</p>
             <p className="mt-1 text-xs text-muted">Swap your coins for coupons. Your balance is kept until then.</p>
@@ -56,7 +56,7 @@ export default function RewardsPage() {
         {wallet.error ? (
           <ErrorState error={wallet.error} onRetry={wallet.refetch} className="mt-4" />
         ) : !wallet.data ? (
-          <Skeleton className="mt-4 h-24 rounded-[20px]" />
+          <Skeleton className="mt-4 h-24 rounded-2xl" />
         ) : wallet.data.items.length === 0 ? (
           <EmptyState
             className="mt-4"
@@ -65,7 +65,7 @@ export default function RewardsPage() {
             description={`Pick an app below and tap Download or Visit official website. ${REWARD_COINS} coins appear here straight away as pending.`}
           />
         ) : (
-          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surface">
+          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {wallet.data.items.map((i) => {
               const app = byId.get(i.appId)
               const [label, tone] = statusLabel[i.status]

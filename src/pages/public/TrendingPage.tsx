@@ -32,7 +32,7 @@ export default function TrendingPage() {
                 <motion.div key={a.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08, duration: 0.5 }}>
                   <Link
                     to={`/app/${a.slug}`}
-                    className="group relative flex h-72 flex-col overflow-hidden rounded-[24px] glass p-6 text-fg shadow-lg transition-transform duration-300 hover:-translate-y-1"
+                    className="group relative flex h-72 flex-col overflow-hidden rounded-2xl glass p-6 text-fg shadow-lg transition-transform duration-300 hover:-translate-y-1"
                   >
                     <span className="num font-display text-7xl font-extrabold leading-none tracking-tighter text-line-strong">#{i + 1}</span>
                     <div className="mt-auto flex items-center gap-3">
@@ -50,10 +50,10 @@ export default function TrendingPage() {
                   </Link>
                 </motion.div>
               ))
-            : Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-72 rounded-[24px]" />)}
+            : Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-72 rounded-2xl" />)}
         </div>
 
-        <ol className="mt-8 divide-y divide-line overflow-hidden rounded-[20px] glass">
+        <ol className="mt-8 divide-y divide-line overflow-hidden rounded-2xl glass">
           {data
             ? rest.map((a, i) => (
                 <motion.li key={a.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: (i % 6) * 0.04 }}>

@@ -20,6 +20,9 @@ export interface Post {
   body: string
 }
 
+/** Reading time at about 200 words a minute. */
+export const readMinutes = (p: Post) => Math.max(1, Math.round(p.body.split(/\s+/).length / 200))
+
 export const posts: Post[] = [
   {
     slug: 'black-friday-fake-shopping-apps',
