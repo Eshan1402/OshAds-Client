@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react'
-import { apps } from '@/data/apps'
+import { useQuery } from '@/hooks/useQuery'
+import { appsService } from '@/services/appsService'
+import type { MobileApp } from '@/types'
 import { cn } from '@/utils/cn'
-import { buzz, ScoreBar, useBest } from './shared'
+import { feedback, PIECE_COLORS, ScoreBar, useBest } from './shared'
 
 const PAIRS = 8
-// The cards are client logos, so the game doubles as a look at the catalogue.
-const logos = apps.filter((a) => a.iconImage)
+type Card = { key: number; id: string; name: string; src?: string; color?: string }
 
-function deal() {
-  const pick = [...logos].sort(() => Math.random() - 0.5).slice(0, PAIRS)
-  return [...pick, ...pick].map((a, i) => ({ key: i, id: a.id, name: a.name, src: a.iconImage! })).sort(() => Math.random() - 0.5)
+// The cards are the logos of apps that are live right now, so the game doubles as a look at the catalogue.
+// With fewer than eight live logos, plain colour cards make up the set.
+function deal(live: MobileApp[] = []): Card[] {
+  const logos = live.filter((a) => a.iconImage).sort(() => Math.random() - 0.5).slice(0, PAIRS)
+  const faces = [
+    ...logos.map((a) => ({ id: a.id, name: a.name, src: a.iconImage })),
+    ...[...PIECE_COLORS, '#111827'].slice(0, PAIRS - logos.length).map((color, i) => ({ id: `colour-${i}`, name: 'Colour card', color })),
+  ]
+  return [...faces, ...faces].map((f, i) => ({ ...f, key: i })).sort(() => Math.random() - 0.5)
 }
 
 export default function MemoryMatch() {
-  const [cards, setCards] = useState(deal)
+  const live = useQuery('apps:list:all', () => appsService.list()).data
+  const [cards, setCards] = useState(() => deal(live))
   const [up, setUp] = useState<number[]>([]) // indexes of the (at most two) cards turned over
   const [matched, setMatched] = useState<Set<string>>(new Set())
   const [moves, setMoves] = useState(0)
@@ -24,7 +32,7 @@ export default function MemoryMatch() {
     if (up.length < 2) return
     const [a, b] = up
     if (cards[a].id === cards[b].id) {
-      buzz(25)
+      feedback('good')
       setMatched((m) => new Set(m).add(cards[a].id))
       setUp([])
       return
@@ -32,6 +40,12 @@ export default function MemoryMatch() {
     const t = setTimeout(() => setUp([]), 500)
     return () => clearTimeout(t)
   }, [up, cards])
+
+  // The live list may arrive after the first deal: re-deal with real logos if nothing has been turned yet.
+  useEffect(() => {
+    if (live?.length && moves === 0 && up.length === 0 && matched.size === 0) setCards(deal(live))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live])
 
   useEffect(() => {
     if (done) record(moves)
@@ -48,8 +62,9 @@ export default function MemoryMatch() {
       <ScoreBar
         items={[{ label: 'Moves', value: moves }, { label: 'Pairs', value: `${matched.size}/${PAIRS}` }, { label: 'Best', value: best ?? '—' }]}
         status={done ? `Solved in ${moves} moves` : undefined}
+        outcome={done ? 'won' : undefined}
         onNew={() => {
-          setCards(deal())
+          setCards(deal(live))
           setUp([])
           setMatched(new Set())
           setMoves(0)
@@ -82,7 +97,7 @@ export default function MemoryMatch() {
                     matched.has(c.id) ? 'border-[#16A34A]' : 'border-line',
                   )}
                 >
-                  <img src={c.src} alt="" className="size-3/5 rounded-[22%] bg-white object-cover" draggable={false} />
+                  {c.src ? <img src={c.src} alt="" className="size-3/5 rounded-[22%] bg-white object-cover" draggable={false} /> : <span className="size-1/2 rounded-full" style={{ background: c.color }} />}
                 </span>
               </span>
             </button>

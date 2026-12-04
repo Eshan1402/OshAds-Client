@@ -28,20 +28,20 @@ export default function RewardsPage() {
       <InkHero labelledBy="rewards-title">
         <Container className="grid items-center gap-14 pb-20 pt-16 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/80">
-              <Coins className="size-4 text-[#9db4ff]" aria-hidden /> Osh rewards
+            <p className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-fg/5 px-3.5 py-1.5 text-[13px] font-medium text-fg/80">
+              <Coins className="size-4 text-accent" aria-hidden /> Osh rewards
             </p>
             <h1 id="rewards-title" className="mt-7 max-w-[16ch] text-[44px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[58px]">
               Earn coins on the apps <Accent invert>you install.</Accent>
             </h1>
-            <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-white/70">
+            <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">
               {REWARD_COINS} Osh coins for each reward app you install through OshAds. One reward per app, and no sign-up needed.
             </p>
             <ol className="mt-10 grid max-w-lg gap-5 sm:grid-cols-3">
               {['Pick a reward app', 'Install from its store', 'Coins land once confirmed'].map((t, i) => (
                 <li key={t}>
-                  <span className="num grid size-9 place-items-center rounded-full border border-white/20 text-sm font-semibold">{i + 1}</span>
-                  <p className="mt-3 text-sm leading-snug text-white/75">{t}</p>
+                  <span className="num grid size-9 place-items-center rounded-full border border-line-strong text-sm font-semibold">{i + 1}</span>
+                  <p className="mt-3 text-sm leading-snug text-fg/80">{t}</p>
                 </li>
               ))}
             </ol>

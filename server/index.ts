@@ -9,6 +9,8 @@
  *            POST /api/consent { accept }     cookie choice: sets or clears the returning-visitor cookie
  *            GET  /api/postback?click_id&event=install&payout&key   advertiser tracker confirms an install
  *   Auth     POST /api/auth/login | /api/auth/logout    GET /api/auth/session
+ *   Team     GET /api/users    PUT /api/users/:id (self, or team:manage)
+ *   Changes  GET /api/changes  every saved edit, newest first (the master sheet's history)
  *   Staff    GET  /api/db                     everything the dashboard needs (signed in)
  *            PUT  /api/docs/:kind/:id         save a document (?create=1 refuses to overwrite)
  *            GET  /api/stats?from&to          traffic counts (analytics:read, or Bearer STATS_TOKEN)
@@ -30,7 +32,7 @@ import { LEAD_INTERESTS } from '../src/data/leads'
 import type { Campaign, CategorySlug, Client, MobileApp, Permission } from '../src/types'
 import * as auth from './auth'
 import * as google from './google'
-import { allDocs, KINDS, putDoc, seedDocs, type Doc, type Kind } from './db'
+import { allDocs, getDoc, KINDS, listChanges, logChanges, putDoc, seedDocs, type Doc, type Kind } from './db'
 import { bundle, campaignStats, liveVisitors } from './analytics'
 import { appTrends, blogTrending, cleanSource, recordEvent, stats, visitOf } from './events'
 import * as rewards from './rewards'
@@ -331,6 +333,38 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
 
   if (method === 'GET' && pathname === '/api/auth/session') return send(res, 200, requireUser(req))
 
+  if (method === 'GET' && pathname === '/api/users') {
+    requireUser(req)
+    return send(res, 200, auth.listUsers())
+  }
+
+  const userMatch = /^\/api\/users\/([^/]+)$/.exec(pathname)
+  if (method === 'PUT' && userMatch) {
+    const id = decodeURIComponent(userMatch[1])
+    const { user: me } = requireUser(req)
+    // Anyone can edit their own name, title and email; changing someone else's needs team:manage.
+    if (me.id !== id && !auth.can(me, 'team:manage')) throw new HttpError(403, 'Your role can’t do that.')
+    const body = await readJson<{ name?: unknown; title?: unknown; email?: unknown }>(req, 4096)
+    const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() && v.trim().length <= max ? v.trim() : undefined)
+    const name = text(body.name, 80)
+    const title = body.title === undefined ? undefined : typeof body.title === 'string' && body.title.length <= 80 ? body.title.trim() : null
+    const email = text(body.email, 254)?.toLowerCase()
+    if (!name) throw new HttpError(400, 'Enter a name.')
+    if (title === null) throw new HttpError(400, 'Job title is too long.')
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new HttpError(400, 'Enter a valid email address.')
+    const before = auth.listUsers().find((u) => u.id === id)
+    const saved = auth.updateUser(id, { name, email, ...(title !== undefined && { title }) })
+    if (!saved || !before) throw new HttpError(404, 'No such team member.')
+    if (saved === 'taken') throw new HttpError(409, 'Another account already uses that email.')
+    logChanges(me.name, 'team', { ...before }, { ...saved })
+    return send(res, 200, saved)
+  }
+
+  if (method === 'GET' && pathname === '/api/changes') {
+    requireUser(req, 'analytics:read')
+    return send(res, 200, listChanges())
+  }
+
   if (method === 'GET' && pathname === '/api/db') {
     if (!bearerOk(req)) requireUser(req, 'analytics:read')
     return send(res, 200, { ...Object.fromEntries(KINDS.map((k) => [k, allDocs(k)])), apps: withTrending(allDocs<MobileApp>('apps')), campaigns: liveCampaigns() })
@@ -341,7 +375,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
     const kind = docMatch[1] as Kind
     const id = decodeURIComponent(docMatch[2])
     if (!KINDS.includes(kind)) throw new HttpError(404, 'Unknown collection')
-    requireUser(req, WRITE_PERMISSION[kind])
+    const { user: editor } = requireUser(req, WRITE_PERMISSION[kind])
     // shortcut: checks shape only (object with matching id); add per-kind zod schemas before opening writes to clients.
     const doc = await readJson<Doc>(req, 2 * 1024 * 1024) // apps may carry uploaded icons as data URLs
     if (!doc || typeof doc !== 'object' || Array.isArray(doc) || doc.id !== id || id.length > 64) throw new HttpError(400, 'Document id must match the URL.')
@@ -355,7 +389,9 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
       const link = (doc.tracking as { trackingUrl?: unknown } | undefined)?.trackingUrl
       if (link !== undefined && link !== '' && !isWebUrl(link)) throw new HttpError(400, 'Tracking URL must be a web address starting with https://')
     }
+    const before = getDoc(kind, id)
     if (putDoc(kind, doc, url.searchParams.get('create') === '1') === 'exists') throw new HttpError(409, 'That ID is already taken. Try again.')
+    if (kind !== 'notifications') logChanges(editor.name, kind, before, doc) // the master sheet's change history
     catalogueCache = null // a saved app or campaign shows on the site straight away
     return send(res, 200, doc)
   }
@@ -457,6 +493,8 @@ function staticFile(res: ServerResponse, pathname: string) {
 }
 
 seedDocs()
+// CPI was folded into CPA (both pay per confirmed install); move stored campaigns over once.
+for (const c of allDocs<Campaign>('campaigns')) if ((c.payoutModel as string) === 'CPI') putDoc('campaigns', { ...c, payoutModel: 'CPA' } as never)
 auth.seedUsers()
 
 createServer(async (req, res) => {

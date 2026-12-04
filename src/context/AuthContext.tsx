@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { loadDb } from '@/services/api'
 import { authService } from '@/services/authService'
 import { queryClient } from '@/services/queryClient'
-import type { Permission, Session } from '@/types'
+import type { Permission, Session, User } from '@/types'
 
 interface AuthCtx {
   session: Session | null
@@ -11,6 +11,8 @@ interface AuthCtx {
   can: (p: Permission) => boolean
   login: (email: string, password: string, remember: boolean) => Promise<Session>
   logout: () => void
+  /** Replaces the signed-in user after they save their own profile. */
+  setUser: (user: User) => void
 }
 
 const Ctx = createContext<AuthCtx | null>(null)
@@ -19,16 +21,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(authService.getSession)
 
   // Staff get the full dataset, visitors the public catalogue. A rejected cookie signs the user out.
+  const signedIn = !!session
   useEffect(() => {
-    loadDb(session ? 'staff' : 'public')
+    loadDb(signedIn ? 'staff' : 'public')
       .then(() => queryClient.invalidate(''))
       .catch((e: { status?: number }) => {
-        if (session && e.status === 401) {
+        if (signedIn && e.status === 401) {
           authService.logout()
           setSession(null)
         }
       })
-  }, [session])
+  }, [signedIn])
 
   // Expire the session client-side when its TTL passes.
   useEffect(() => {
@@ -52,6 +55,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null)
   }, [])
 
+  const setUser = useCallback((user: User) => {
+    setSession((s) => {
+      if (!s) return s
+      const next = { ...s, user }
+      authService.remember(next)
+      return next
+    })
+  }, [])
+
   const value = useMemo<AuthCtx>(() => {
     const permissions = authService.permissionsFor(session)
     return {
@@ -61,8 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       can: (p) => permissions.includes(p),
       login,
       logout,
+      setUser,
     }
-  }, [session, login, logout])
+  }, [session, login, logout, setUser])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

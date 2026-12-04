@@ -4,11 +4,14 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme, type ThemePreference } from '@/context/ThemeContext'
 import { useToast } from '@/context/ToastContext'
-import { rolePermissions, roleLabels, users } from '@/data/users'
+import { rolePermissions, roleLabels } from '@/data/users'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
+import { useQuery } from '@/hooks/useQuery'
+import { authService } from '@/services/authService'
+import { queryClient } from '@/services/queryClient'
 import { resetDemoData } from '@/services/api'
-import type { Permission, Role } from '@/types'
+import type { Permission, Role, User } from '@/types'
 import { cn } from '@/utils/cn'
 import { formatDate } from '@/utils/format'
 import { Badge } from '@/components/ui/Badge'
@@ -64,11 +67,26 @@ export default function SettingsPage() {
 }
 
 function Profile() {
-  const { session } = useAuth()
+  const { session, setUser } = useAuth()
   const toast = useToast()
   const u = session!.user
   const [name, setName] = useState(u.name)
   const [title, setTitle] = useState(u.title)
+  const [email, setEmail] = useState(u.email)
+  const [saving, setSaving] = useState(false)
+  const save = async () => {
+    setSaving(true)
+    try {
+      const saved = await authService.updateUser(u.id, { name, title, email })
+      setUser(saved)
+      queryClient.invalidate('team')
+      toast({ tone: 'success', title: 'Profile saved', description: saved.email !== u.email ? `Sign in with ${saved.email} from now on.` : undefined })
+    } catch (err) {
+      toast({ tone: 'error', title: 'Couldn’t save profile', description: (err as Error).message })
+    } finally {
+      setSaving(false)
+    }
+  }
   return (
     <Card>
       <CardHeader title="Profile" description="How you appear to teammates and clients." />
@@ -77,16 +95,16 @@ function Profile() {
           <Avatar name={name} color={u.avatarColor} size="lg" />
           <div>
             <p className="font-semibold text-fg">{name}</p>
-            <p className="text-sm text-subtle">{u.email} · <Badge tone="accent">{roleLabels[u.role]}</Badge></p>
+            <p className="text-sm text-subtle">{email} · <Badge tone="accent">{roleLabels[u.role]}</Badge></p>
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name">{({ id }) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
           <Field label="Job title">{({ id }) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
-          <Field label="Email" hint="Contact an admin to change your sign-in email.">{({ id, describedBy }) => <Input id={id} value={u.email} disabled aria-describedby={describedBy} />}</Field>
+          <Field label="Email" hint="This is also your sign-in email.">{({ id, describedBy }) => <Input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={describedBy} />}</Field>
           <Field label="Timezone">{({ id }) => <Select id={id} defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}><option>{Intl.DateTimeFormat().resolvedOptions().timeZone}</option><option>UTC</option><option>Europe/London</option><option>America/New_York</option><option>Asia/Kolkata</option></Select>}</Field>
         </div>
-        <div className="flex justify-end"><Button onClick={() => toast({ tone: 'success', title: 'Profile saved' })}>Save profile</Button></div>
+        <div className="flex justify-end"><Button onClick={save} loading={saving}>Save profile</Button></div>
       </CardBody>
     </Card>
   )
@@ -138,23 +156,68 @@ function NotificationPrefs() {
   )
 }
 
+function TeamMember({ user, canEdit }: { user: User; canEdit: boolean }) {
+  const { session, setUser } = useAuth()
+  const toast = useToast()
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(user.name)
+  const [email, setEmail] = useState(user.email)
+  const [saving, setSaving] = useState(false)
+  const save = async () => {
+    setSaving(true)
+    try {
+      const saved = await authService.updateUser(user.id, { name, email })
+      if (saved.id === session?.user.id) setUser(saved)
+      queryClient.invalidate('team')
+      setEditing(false)
+      toast({ tone: 'success', title: 'Team member saved', description: saved.name })
+    } catch (err) {
+      toast({ tone: 'error', title: 'Couldn’t save', description: (err as Error).message })
+    } finally {
+      setSaving(false)
+    }
+  }
+  return (
+    <li className="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-6">
+      <Avatar name={name} color={user.avatarColor} size="sm" />
+      {editing ? (
+        <span className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+          <Input aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input aria-label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-fg">{user.name}</span><span className="block text-xs text-subtle">{user.email}</span></span>
+      )}
+      <Badge tone={user.role === 'admin' ? 'accent' : user.role === 'manager' ? 'iris' : 'neutral'}>{roleLabels[user.role]}</Badge>
+      {canEdit && (editing ? (
+        <span className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => { setEditing(false); setName(user.name); setEmail(user.email) }}>Cancel</Button>
+          <Button size="sm" onClick={save} loading={saving}>Save</Button>
+        </span>
+      ) : (
+        <Button size="sm" variant="outline" onClick={() => setEditing(true)}>Edit</Button>
+      ))}
+    </li>
+  )
+}
+
 function Team() {
   const roles: Role[] = ['admin', 'manager', 'analyst']
   const perms = Object.keys(permissionLabels) as Permission[]
+  const { session, can } = useAuth()
+  const team = useQuery('team', () => authService.listUsers())
   return (
     <>
       <Card>
         <CardHeader title="Team members" />
         <CardBody className="px-0 sm:px-0">
-          <ul className="divide-y divide-line">
-            {users.map((u) => (
-              <li key={u.id} className="flex items-center gap-3 px-5 py-3 sm:px-6">
-                <Avatar name={u.name} color={u.avatarColor} size="sm" />
-                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-fg">{u.name}</span><span className="block text-xs text-subtle">{u.email}</span></span>
-                <Badge tone={u.role === 'admin' ? 'accent' : u.role === 'manager' ? 'iris' : 'neutral'}>{roleLabels[u.role]}</Badge>
-              </li>
-            ))}
-          </ul>
+          {team.error ? (
+            <p className="px-5 text-sm text-danger sm:px-6">{team.error.message}</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {(team.data ?? []).map((u) => <TeamMember key={`${u.id}:${u.name}:${u.email}`} user={u} canEdit={can('team:manage') || u.id === session?.user.id} />)}
+            </ul>
+          )}
         </CardBody>
       </Card>
       <Card className="overflow-hidden">

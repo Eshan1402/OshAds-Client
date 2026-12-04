@@ -1,14 +1,15 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-
-const instant = 'instant' as ScrollBehavior
+import { jumpTo, ScrollTrigger } from '@/lib/scroll'
 
 export function ScrollToTop() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
+    // New page: its pinned scenes measure themselves once the content has laid out.
+    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400)
     if (!hash) {
-      window.scrollTo({ top: 0, behavior: instant })
-      return
+      jumpTo(0)
+      return () => window.clearTimeout(refresh)
     }
     // The target may not exist yet (lazy route, data still loading), and charts / ScrollTrigger
     // refreshes shift the layout after mount — a single smooth scroll gets cancelled or lands short.
@@ -24,13 +25,16 @@ export function ScrollToTop() {
         const delta = el.getBoundingClientRect().top - offset
         if (Math.abs(delta) > 2) {
           stable = 0
-          window.scrollTo({ top: window.scrollY + delta, behavior: instant })
+          jumpTo(window.scrollY + delta)
         } else if (++stable >= 3) return
       }
       if (++tries < 30) timer = window.setTimeout(tick, 100)
     }
     tick()
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      window.clearTimeout(refresh)
+    }
   }, [pathname, hash])
   return null
 }

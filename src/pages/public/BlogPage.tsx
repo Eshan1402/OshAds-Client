@@ -1,6 +1,6 @@
-import { Flame, Gamepad2, ShieldCheck, Smartphone, Wallet } from 'lucide-react'
+import { Cpu, Flame, Gamepad2, Globe2, Newspaper, ShieldCheck, Smartphone, TrendingUp, Wallet } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { postCategories, posts, readMinutes, type Post, type PostCategory } from '@/data/posts'
+import { blogCategories, isBlogPost, postCategories, posts, readMinutes, type Post, type PostCategory } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useQuery } from '@/hooks/useQuery'
 import { track } from '@/lib/track'
@@ -9,9 +9,10 @@ import { formatDate } from '@/utils/format'
 import { PageTransition } from '@/components/layout/PageTransition'
 import { Accent, Container, PageHeader, Panel } from '@/components/site/Site'
 
-const ICONS = { safety: ShieldCheck, money: Wallet, guides: Smartphone, games: Gamepad2 }
+const ICONS = { world: Globe2, tech: Cpu, gaming: Gamepad2, trending: TrendingUp, safety: ShieldCheck, money: Wallet, guides: Smartphone, games: Newspaper }
 const nameOf = (c: PostCategory) => postCategories.find((p) => p.slug === c)!.name
-const newest = [...posts].sort((a, b) => b.date.localeCompare(a.date))
+const newest = posts.filter(isBlogPost).sort((a, b) => b.date.localeCompare(a.date))
+const filters = postCategories.filter((c) => blogCategories.includes(c.slug))
 
 
 function PostCard({ post }: { post: Post }) {
@@ -33,7 +34,7 @@ export default function BlogPage() {
   useDocumentTitle('Blog')
   const [params, setParams] = useSearchParams()
   const category = params.get('category')
-  const active = postCategories.some((c) => c.slug === category) ? (category as PostCategory) : null
+  const active = filters.some((c) => c.slug === category) ? (category as PostCategory) : null
   const shown = active ? newest.filter((p) => p.category === active) : newest
 
   const { data: reads } = useQuery('blog:trending', async () => {
@@ -41,7 +42,7 @@ export default function BlogPage() {
     return res.ok ? ((await res.json()) as Array<{ slug: string; readers: number }>) : []
   })
   // Ranked by real readers this week. Until a post has any, the section isn't shown.
-  const trending = (reads ?? []).flatMap((r) => posts.filter((p) => p.slug === r.slug)).slice(0, 4)
+  const trending = (reads ?? []).flatMap((r) => newest.filter((p) => p.slug === r.slug)).slice(0, 4)
 
   const pick = (slug: PostCategory | null) => {
     if (slug) track('filter', undefined, { label: `blog:${slug}` })
@@ -50,7 +51,7 @@ export default function BlogPage() {
 
   return (
     <PageTransition>
-      <PageHeader eyebrow="Guides" title={<>Know your apps <Accent>before you tap install.</Accent></>} lead="Plain guides on staying safe, borrowing carefully, getting more from your phone, and beating your best game score." />
+      <PageHeader eyebrow="Blog" title={<>What’s new in the world, <Accent>in plain words.</Accent></>} lead="World news, technology, gaming and the stories everyone is talking about, explained simply, with our sources named." />
       <Container className="py-14 sm:py-20">
         {!active && newest[0] && (
           <Link to={`/blog/${newest[0].slug}`} className="group mb-14 block">
@@ -90,13 +91,13 @@ export default function BlogPage() {
         )}
 
         <div className="mb-8 flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Filter by category">
-          {[{ slug: null, name: 'All guides' }, ...postCategories].map((c) => (
+          {[{ slug: null, name: 'All posts' }, ...filters].map((c) => (
             <button
               key={c.name}
               type="button"
               aria-pressed={active === c.slug}
               onClick={() => pick(c.slug)}
-              className={cn('h-10 shrink-0 rounded-full border px-5 text-sm font-medium transition-colors', active === c.slug ? 'border-fg bg-fg text-white' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg')}
+              className={cn('h-10 shrink-0 rounded-full border px-5 text-sm font-medium transition-colors', active === c.slug ? 'border-fg bg-fg text-bg' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg')}
             >
               {c.name}
             </button>

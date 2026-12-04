@@ -22,7 +22,7 @@ export function campaignMetrics(c: Campaign) {
     budgetUsedPct: pct(c.spent, c.budget),
     targetInstalls: c.targetInstalls,
     targetProgressPct: pct(c.downloads, c.targetInstalls),
-    effectiveCPI: c.downloads ? +(c.spent / c.downloads).toFixed(2) : null,
+    effectiveCPA: c.downloads ? +(c.spent / c.downloads).toFixed(2) : null,
     countries: c.targeting.countries,
     window: `${c.startDate} → ${c.endDate}`,
   }

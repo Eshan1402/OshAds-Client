@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cluster, floating, rowLength } from '@/lib/games'
-import { buzz, PIECE_COLORS, ScoreBar, useBest } from './shared'
+import { feedback, PIECE_COLORS, ScoreBar, useBest } from './shared'
 
 const COLS = 11
 const R = 16
@@ -84,7 +84,7 @@ export default function BubbleShooter() {
         gone(same, false)
         const fall = floating(grid)
         gone(fall, true)
-        buzz(fall.length ? 40 : 18)
+        feedback(fall.length ? 'great' : 'good')
         points += same.length * 10 + fall.length * 20
         setScore(points)
       } else if (++g.misses >= MISSES_PER_DROP) {
@@ -195,6 +195,7 @@ export default function BubbleShooter() {
       <ScoreBar
         items={[{ label: 'Score', value: score }, { label: 'Best', value: best ?? '—' }]}
         status={state === 'won' ? 'Board cleared!' : state === 'lost' ? 'The bubbles reached the line' : undefined}
+        outcome={state === 'won' || state === 'lost' ? state : undefined}
         onNew={() => {
           setScore(0)
           setState('play')

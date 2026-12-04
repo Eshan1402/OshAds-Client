@@ -75,7 +75,7 @@ const initial: FormState = {
   devices: ['phone'],
   interests: '',
   budget: 12_000,
-  payoutModel: 'CPI',
+  payoutModel: 'CPA',
   bid: 1.4,
   dailyCap: 450,
   startDate: today,
@@ -134,6 +134,7 @@ export default function CampaignWizardPage() {
 
   const clients = useQuery('clients:list', () => clientsService.list())
   const apps = useQuery('apps:all:admin', () => appsService.list({ includeHidden: true }))
+  const [countryQ, setCountryQ] = useState('')
   const app = apps.data?.find((a) => a.id === f.appId)
   const client = clients.data?.find((c) => c.id === f.clientId)
 
@@ -329,8 +330,13 @@ export default function CampaignWizardPage() {
                     <div className="grid max-w-2xl gap-6">
                       <Field label="Countries" required error={errors.countries} hint={`${f.countries.length} selected`}>
                         {() => (
-                          <div className="flex flex-wrap gap-1.5">
-                            {countryOptions.map((c) => {
+                          <div className="space-y-2">
+                          <Input aria-label="Search countries" placeholder={`Search ${countryOptions.length} countries…`} value={countryQ} onChange={(e) => setCountryQ(e.target.value)} />
+                          <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
+                            {countryOptions
+                              .filter((c) => f.countries.includes(c.code) || !countryQ.trim() || `${c.name} ${c.code}`.toLowerCase().includes(countryQ.trim().toLowerCase()))
+                              .sort((a, b) => +f.countries.includes(b.code) - +f.countries.includes(a.code))
+                              .map((c) => {
                               const on = f.countries.includes(c.code)
                               return (
                                 <button key={c.code} type="button" aria-pressed={on} onClick={() => set('countries', on ? f.countries.filter((x) => x !== c.code) : [...f.countries, c.code])}
@@ -339,6 +345,7 @@ export default function CampaignWizardPage() {
                                 </button>
                               )
                             })}
+                          </div>
                           </div>
                         )}
                       </Field>
@@ -384,9 +391,9 @@ export default function CampaignWizardPage() {
                           {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={0} step="any" value={f.budget} onChange={(e) => set('budget', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
                         </Field>
                         <Field label="Payout model">
-                          {() => <SegmentedControl label="Payout model" value={f.payoutModel} onChange={(v) => set('payoutModel', v)} options={(['CPI', 'CPA', 'CPC', 'CPM'] as const).map((v) => ({ value: v, label: v }))} />}
+                          {() => <SegmentedControl label="Payout model" value={f.payoutModel} onChange={(v) => set('payoutModel', v)} options={(['CPA', 'CPC', 'CPM'] as const).map((v) => ({ value: v, label: v }))} />}
                         </Field>
-                        <Field label={`Bid per ${f.payoutModel === 'CPI' ? 'install' : f.payoutModel === 'CPA' ? 'action' : f.payoutModel === 'CPC' ? 'click' : '1,000 impressions'}`} required error={errors.bid}>
+                        <Field label={`Bid per ${f.payoutModel === 'CPA' ? 'action (install)' : f.payoutModel === 'CPC' ? 'click' : '1,000 impressions'}`} required error={errors.bid}>
                           {({ id, invalid, describedBy }) => <Input id={id} invalid={invalid} aria-describedby={describedBy} type="number" min={0.01} step={0.05} value={f.bid} onChange={(e) => set('bid', Number(e.target.value))} leftIcon={<span className="text-xs font-semibold">$</span>} />}
                         </Field>
                         <Field label="Daily spend cap" required error={errors.dailyCap} hint="0 = no cap.">

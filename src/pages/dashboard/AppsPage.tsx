@@ -36,6 +36,7 @@ export default function AppsPage() {
   const [view, setView] = useLocalStorage<'grid' | 'list'>('adwin:apps-view', 'grid')
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('all')
+  const [show, setShow] = useState<'live' | 'all'>('live') // opens on apps with a running campaign
   const dq = useDebounce(q, 180)
   const { data, error, refetch } = useQuery('apps:all:admin', () => appsService.list({ includeHidden: true }))
   const camps = useQuery('campaigns:list:all::', () => campaignsService.list())
@@ -45,8 +46,8 @@ export default function AppsPage() {
     return m
   }, [camps.data])
   const list = useMemo(
-    () => data?.filter((a) => (cat === 'all' || a.category === cat) && (!dq || `${a.name} ${a.developer}`.toLowerCase().includes(dq.toLowerCase()))),
-    [data, cat, dq],
+    () => data?.filter((a) => (show === 'all' || activeByApp.has(a.id)) && (cat === 'all' || a.category === cat) && (!dq || `${a.name} ${a.developer}`.toLowerCase().includes(dq.toLowerCase()))),
+    [data, cat, dq, show, activeByApp],
   )
 
   return (
@@ -62,6 +63,7 @@ export default function AppsPage() {
           <option value="all">All categories</option>
           {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </Select>
+        <SegmentedControl label="Show" size="sm" value={show} onChange={setShow} options={[{ value: 'live', label: `Live (${activeByApp.size})` }, { value: 'all', label: `All (${data?.length ?? 0})` }]} />
         <SegmentedControl className="sm:ml-auto" label="View" size="sm" value={view} onChange={setView} options={[{ value: 'grid', label: 'Grid', icon: <LayoutGrid /> }, { value: 'list', label: 'List', icon: <List /> }]} />
       </div>
 

@@ -1,5 +1,5 @@
 import { useImpression } from '@/hooks/useImpression'
-import { ArrowRight, Download, Gift } from 'lucide-react'
+import { ArrowUpRight, Download, Gift } from 'lucide-react'
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { categoryBySlug } from '@/data/categories'
@@ -45,18 +45,18 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
   const cat = categoryBySlug[app.category]
   const seen = useImpression<HTMLDivElement>(app.id)
   return (
-    <div ref={seen} className={cn('h-full', className)}>
+    <div ref={seen} data-reveal className={cn('h-full', className)}>
       <Link
         to={`/app/${app.slug}`}
-        className="group flex h-full flex-col rounded-3xl border border-line bg-surface p-6 transition-[border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_24px_48px_-28px_rgb(10_20_48/0.45)] focus-visible:shadow-[var(--ring)]"
+        className="group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-line bg-surface p-7 transition-[transform,box-shadow,border-color] duration-700 ease-[var(--ease-out-expo)] hover:-translate-y-1.5 hover:border-line-strong hover:shadow-[0_30px_60px_-36px_rgb(28_24_18/0.4)]"
         aria-label={`${app.name}, ${app.tagline}`}
       >
         <div className="flex items-start justify-between gap-3">
           <AppIcon app={app} size="lg" />
           <RatingPill value={app.rating} />
         </div>
-        <h3 className="mt-5 truncate text-[17px] font-semibold tracking-[-0.01em] text-fg">{app.name}</h3>
-        <p className="truncate text-[13px] text-subtle">{cat.name}</p>
+        <h3 className="serif mt-7 truncate text-[28px] text-fg">{app.name}</h3>
+        <p className="kicker-muted mt-1.5 truncate !text-[11px]">{cat.name}</p>
         <p className="mb-5 mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{app.tagline}</p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-4">
           {app.reward ? (
@@ -70,8 +70,8 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
           ) : (
             <CampaignBadgeChip app={app} />
           )}
-          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-fg transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white" aria-hidden>
-            <ArrowRight className="size-4" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-fg transition-[background-color,color,transform] duration-700 ease-[var(--ease-heavy)] group-hover:rotate-45 group-hover:bg-accent group-hover:text-white" aria-hidden>
+            <ArrowUpRight className="size-4" />
           </span>
         </div>
       </Link>
@@ -81,7 +81,7 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
 
 export function AppCardSkeleton() {
   return (
-    <div className="rounded-3xl border border-line bg-surface p-6">
+    <div className="rounded-[26px] border border-line bg-surface p-7">
       <Skeleton className="size-14 rounded-[14px]" />
       <Skeleton className="mt-5 h-4 w-2/3" />
       <Skeleton className="mt-2 h-3 w-1/3" />

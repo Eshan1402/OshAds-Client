@@ -1,154 +1,136 @@
-import { motion } from 'framer-motion'
-import { ChevronRight, Search, ShieldCheck, Store, UserRoundX } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, Search } from 'lucide-react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { REWARD_COINS } from '@/data/apps'
-import { categories, categoryBySlug } from '@/data/categories'
-import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { useQuery } from '@/hooks/useQuery'
+import { gsap, reduceMotion, SplitText, useGSAP } from '@/lib/scroll'
 import { appsService } from '@/services/appsService'
 import type { MobileApp } from '@/types'
-import { AppIcon } from '@/components/ui/AppIcon'
-import { Skeleton } from '@/components/ui/Feedback'
-import { Accent, Container, InkHero, Panel } from '@/components/site/Site'
+import { Container } from '@/components/site/Site'
+import { SilkRibbons } from '@/components/motion/SilkRibbons'
 
-const ease = [0.16, 1, 0.3, 1] as const
-
-/** Users' homepage hero on the ink band: one promise, a search box, and the apps that are live right now. */
+/**
+ * Users' homepage hero. A centred serif headline over a slow dial of the real logos of apps that are live right now.
+ * The words rise out of masks on load and the dial swings up into place; scrolling turns the dial while the copy lifts away.
+ */
 export function Hero() {
-  const reduced = usePrefersReducedMotion()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
-  const live = useQuery('apps:hero', () => appsService.list()).data
-  const enter = (delay: number) => ({
-    initial: reduced ? false : ({ opacity: 0, y: 14 } as const),
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.7, delay, ease },
-  })
+  const live = useQuery('apps:list:all', () => appsService.list()).data
+  const root = useRef<HTMLElement>(null)
 
-  return (
-    <>
-      <InkHero labelledBy="hero-title">
-        <Container className="grid items-center gap-14 pb-20 pt-16 sm:pb-24 sm:pt-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-          <div className="min-w-0">
-            <motion.p {...enter(0)} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/80">
-              <ShieldCheck className="size-4 text-[#9db4ff]" aria-hidden /> The free, independent app guide
-            </motion.p>
-            <motion.h1 {...enter(0.05)} id="hero-title" className="mt-7 text-[44px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[56px] xl:text-[64px]">
-              Every app, explained <br className="hidden sm:block" />
-              <Accent invert>before you install.</Accent>
-            </motion.h1>
-            <motion.p {...enter(0.12)} className="mt-6 max-w-[44ch] text-lg leading-relaxed text-white/70">
-              Plain-language listings, official store links only, and {REWARD_COINS} Osh coins on reward installs.
-            </motion.p>
-
-            <motion.form
-              {...enter(0.18)}
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault()
-                navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search')
-              }}
-              className="mt-9 flex h-16 w-full max-w-[540px] items-center gap-3 rounded-full border border-white/15 bg-white/[0.07] pl-6 pr-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md transition focus-within:border-white/40 focus-within:bg-white/10"
-            >
-              <Search className="size-5 shrink-0 text-white/60" aria-hidden />
-              <label htmlFor="hero-search" className="sr-only">Search apps</label>
-              <input
-                id="hero-search"
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search apps, e.g. loans"
-                className="h-full min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/45"
-              />
-              <button type="submit" className="h-12 shrink-0 rounded-full bg-white px-6 text-sm font-semibold text-night transition hover:bg-white/90 active:scale-[0.98]">
-                Search
-              </button>
-            </motion.form>
-
-            {live && live.length > 0 && (
-              <motion.ul {...enter(0.24)} className="mt-6 flex flex-wrap gap-2" aria-label="Popular categories">
-                {categories.filter((c) => live.some((a) => a.category === c.slug)).slice(0, 5).map((c) => (
-                  <li key={c.slug}>
-                    <Link to={`/categories/${c.slug}`} className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-[13px] font-medium text-white/75 transition hover:border-white/35 hover:text-white">
-                      {c.name}
-                    </Link>
-                  </li>
-                ))}
-              </motion.ul>
-            )}
-          </div>
-
-          <motion.div {...enter(0.14)} className="relative min-w-0">
-            <LivePanel apps={live} />
-          </motion.div>
-        </Container>
-      </InkHero>
-      <TrustBand apps={live} />
-    </>
+  useGSAP(
+    () => {
+      if (reduceMotion()) return
+      const split = SplitText.create('.hero-title', { type: 'words', mask: 'words' })
+      gsap.timeline({ defaults: { ease: 'expo.out' } })
+        .from(split.words, { yPercent: 115, duration: 1.5, stagger: 0.07 })
+        .from('.hero-fade', { y: 22, opacity: 0, duration: 1.2, stagger: 0.09 }, '-=1.1')
+      const scrub = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
+      gsap.to('.hero-copy', { y: -90, opacity: 0, ease: 'none', scrollTrigger: scrub })
+      return () => split.revert()
+    },
+    { scope: root },
   )
-}
-
-/** Apps live right now, as real rows linking to their pages. */
-function LivePanel({ apps }: { apps?: MobileApp[] }) {
-  return (
-    <Panel tone="night" inner="!bg-surface p-2 text-fg">
-      <div className="flex items-center justify-between px-4 pb-3 pt-4">
-        <p className="text-sm font-semibold">Live on OshAds</p>
-        <span className="num rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">{apps ? `${apps.length} apps` : ' '}</span>
-      </div>
-      <ul className="space-y-1">
-        {!apps
-          ? Array.from({ length: 5 }).map((_, i) => (
-              <li key={i} className="flex items-center gap-3 px-4 py-3">
-                <Skeleton className="size-11 rounded-xl" />
-                <div className="flex-1 space-y-1.5"><Skeleton className="h-3.5 w-28" /><Skeleton className="h-3 w-20" /></div>
-              </li>
-            ))
-          : apps.slice(0, 5).map((a) => (
-              <li key={a.id}>
-                <Link to={`/app/${a.slug}`} className="group flex items-center gap-3.5 rounded-2xl px-4 py-3 transition-colors hover:bg-surface-2">
-                  <AppIcon app={a} size="md" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">{a.name}</span>
-                    <span className="block truncate text-xs text-subtle">{categoryBySlug[a.category]?.name}</span>
-                  </span>
-                  <ChevronRight className="size-4 text-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </Link>
-              </li>
-            ))}
-        {apps && apps.length === 0 && <li className="px-4 py-10 text-center text-sm text-muted">New apps are being added. Check back soon.</li>}
-      </ul>
-      <Link to="/explore" className="mt-1 flex items-center justify-center gap-1.5 rounded-2xl py-3.5 text-sm font-semibold text-accent-text transition-colors hover:bg-surface-2">
-        Explore all apps <ChevronRight className="size-4" aria-hidden />
-      </Link>
-    </Panel>
+  // The dial mounts when the live apps arrive, so it animates on its own.
+  useGSAP(
+    () => {
+      if (reduceMotion() || !root.current?.querySelector('.hero-dial')) return
+      gsap.from('.hero-dial', { yPercent: 18, rotate: -24, opacity: 0, duration: 2.4, ease: 'expo.out' })
+      gsap.to('.hero-turn', { rotate: 40, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } })
+    },
+    { scope: root, dependencies: [!!live?.length] },
   )
-}
 
-/** White band under the hero: three plain promises, then a row of real app logos. */
-function TrustBand({ apps }: { apps?: MobileApp[] }) {
-  const logos = (apps ?? []).filter((a) => a.iconImage).slice(0, 7)
   return (
-    <section aria-label="Why people use OshAds" className="border-b border-line bg-surface">
-      <Container className="flex flex-col gap-8 py-10 lg:flex-row lg:items-center lg:justify-between">
-        <ul className="flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-muted lg:flex-nowrap">
-          <li className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-accent-text" aria-hidden /> Every app checked</li>
-          <li className="inline-flex items-center gap-2"><Store className="size-4 text-accent-text" aria-hidden /> Official stores only</li>
-          <li className="inline-flex items-center gap-2"><UserRoundX className="size-4 text-accent-text" aria-hidden /> No account needed</li>
-        </ul>
-        {logos.length > 0 && (
-          <ul className="flex flex-wrap items-center gap-3" aria-label="Some of the apps on OshAds">
-            {logos.map((a) => (
-              <li key={a.id}>
-                <Link to={`/app/${a.slug}`} title={a.name} className="block opacity-80 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0">
-                  <img src={a.iconImage} alt={a.name} className="size-9 rounded-[10px] bg-white object-cover ring-1 ring-line" loading="lazy" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+    <section ref={root} aria-labelledby="hero-title" className="relative isolate -mt-[76px] flex min-h-[max(100svh,760px)] flex-col overflow-hidden pt-[76px]">
+      <HeroBackdrop />
+      <Dial apps={live} />
+      <Container className="hero-copy flex flex-col items-center pt-14 text-center sm:pt-20">
+        <p className="hero-fade kicker">The independent app guide</p>
+        <h1 id="hero-title" className="hero-title serif mt-6 max-w-5xl text-[clamp(2.6rem,5.6vw,5.4rem)] text-fg">
+          Discover apps. Play games.
+          <br /> <em className="italic text-accent">Earn rewards.</em>
+        </h1>
+        <p className="hero-fade mt-7 max-w-[46ch] text-[clamp(1.05rem,1.3vw,1.2rem)] leading-relaxed text-muted">
+          Apps explained in plain words with official store links, free games with no download, and {REWARD_COINS} Osh coins when you install an app marked with a reward.
+        </p>
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search')
+          }}
+          className="hero-fade mt-10 flex h-16 w-full max-w-xl items-center gap-3 rounded-full bg-surface pl-6 pr-2 shadow-[0_24px_50px_-30px_rgb(28_24_18/0.45)] ring-1 ring-line transition-shadow duration-500 focus-within:ring-2 focus-within:ring-accent"
+        >
+          <Search className="size-5 shrink-0 text-subtle" aria-hidden />
+          <label htmlFor="hero-search" className="sr-only">Search apps</label>
+          <input
+            id="hero-search"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search apps, e.g. loans"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-subtle"
+          />
+          <button type="submit" className="group inline-flex h-12 shrink-0 items-center gap-3 rounded-full bg-fg pl-5 pr-1.5 text-sm font-medium text-bg transition-colors duration-500 hover:bg-accent">
+            Search
+            <span className="grid size-9 place-items-center rounded-full bg-bg text-fg transition-transform duration-700 group-hover:rotate-45"><ArrowUpRight className="size-4" aria-hidden /></span>
+          </button>
+        </form>
       </Container>
+      <ul className="hero-fade relative mt-auto flex flex-wrap justify-center gap-x-8 gap-y-2 px-5 pb-8 pt-10 text-[13px] text-muted" aria-label="Our promises">
+        {['Every app checked by our team', 'Official stores only', 'No account needed'].map((p) => (
+          <li key={p} className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent" aria-hidden />{p}</li>
+        ))}
+      </ul>
     </section>
+  )
+}
+
+/** The backdrop: live app logos set around a wide wheel whose top edge rises behind the lower half of the hero. */
+function Dial({ apps }: { apps?: MobileApp[] }) {
+  const logos = (apps ?? []).filter((a) => a.iconImage)
+  if (!logos.length) return null
+  const N = 30 // icons round the full wheel; only the top third shows. More live apps, more distinct logos.
+  const tiles = Array.from({ length: N }, (_, i) => logos[i % logos.length])
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[73%] -z-10 sm:top-[60%] [--dial:1000px] lg:[--dial:1600px]" aria-hidden>
+      <div className="hero-dial absolute left-1/2 top-0 -ml-[calc(var(--dial)/2)] size-[var(--dial)]">
+        {/* the track the logos ride on, and rings that breathe out from it */}
+        <div className="absolute inset-0 scale-[0.88] rounded-full border border-fg/[0.07]" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="absolute inset-0 rounded-full border border-accent/25 opacity-0 animate-[ring-out_12s_cubic-bezier(0.2,0.6,0.3,1)_infinite]" style={{ animationDelay: `${i * 4}s` }} />
+        ))}
+        <div className="hero-turn size-full">
+          <div className="relative size-full animate-orbit [animation-duration:240s]">
+            {tiles.map((a, i) => (
+              <img
+                key={i}
+                src={a.iconImage}
+                alt=""
+                loading="lazy"
+                className="absolute left-1/2 top-1/2 -ml-8 -mt-8 size-16 rounded-[22%] bg-white object-cover shadow-[0_18px_30px_-18px_rgb(28_24_18/0.55)] ring-1 ring-black/5 lg:-ml-11 lg:-mt-11 lg:size-22"
+                style={{ transform: `rotate(${(360 / N) * i}deg) translateY(calc(var(--dial) * -0.44))` } as CSSProperties}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      {/* fade the wheel into the paper so the promises row stays readable */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,transparent_40%,var(--bg)_92%)]" />
+    </div>
+  )
+}
+
+/** Silk ribbons turning slowly across warm paper, with a blue and a gold glow and a soft dusk vignette at the edges. */
+export function HeroBackdrop() {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden" aria-hidden>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_38%,transparent_40%,rgb(21_19_15/0.14)_100%)]" />
+      <div className="absolute -left-[10%] -top-[25%] size-[55vw] max-w-[860px] rounded-full bg-[radial-gradient(circle,rgb(27_63_208/0.14),transparent_65%)] blur-2xl" />
+      <div className="absolute -right-[12%] top-[10%] size-[48vw] max-w-[760px] rounded-full bg-[radial-gradient(circle,rgb(214_170_96/0.18),transparent_65%)] blur-2xl" />
+      <SilkRibbons className="absolute inset-0 size-full" />
+    </div>
   )
 }

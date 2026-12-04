@@ -116,7 +116,7 @@ export interface Client {
 }
 
 export type CampaignStatus = 'active' | 'paused' | 'scheduled' | 'completed' | 'archived' | 'draft'
-export type PayoutModel = 'CPI' | 'CPA' | 'CPC' | 'CPM'
+export type PayoutModel = 'CPA' | 'CPC' | 'CPM'
 
 export interface CampaignTargeting {
   countries: string[]

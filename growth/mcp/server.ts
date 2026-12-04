@@ -62,7 +62,7 @@ export function buildServer() {
 
   server.registerTool(
     'get_campaign_performance',
-    { title: 'Campaign performance', description: 'Impressions, clicks, downloads, CTR, conversion, budget use, target progress and effective CPI per campaign. Filter by client, campaign or status.', inputSchema: { client_id: z.string().optional(), campaign_id: z.string().optional(), status: z.enum(['active', 'paused', 'scheduled', 'completed', 'draft']).optional() }, annotations: readOnly },
+    { title: 'Campaign performance', description: 'Impressions, clicks, downloads, CTR, conversion, budget use, target progress and effective CPA per campaign. Filter by client, campaign or status.', inputSchema: { client_id: z.string().optional(), campaign_id: z.string().optional(), status: z.enum(['active', 'paused', 'scheduled', 'completed', 'draft']).optional() }, annotations: readOnly },
     safe(({ client_id, campaign_id, status }) => campaignPerformance({ clientId: client_id, campaignId: campaign_id, status })),
   )
 

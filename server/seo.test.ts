@@ -20,7 +20,7 @@ test('each page gets its own status, title, heading and canonical', () => {
 
   const post = pageFor(`/blog/${posts[0].slug}/`, apps) // trailing slash still matches
   assert.equal(post.status, 200)
-  assert.match(renderPage(shell, post), /"@type":"Article"/)
+  assert.match(renderPage(shell, post), /"@type":"(News)?Article"/)
 })
 
 test('unknown pages, apps and categories are real 404s, and private pages are noindex', () => {
@@ -78,4 +78,22 @@ test('every link inside a blog post points to a page that exists, and crawlers g
   }
   const linked = posts.find((p) => p.body.includes('](/'))!
   assert.match(renderPage(shell, pageFor(`/blog/${linked.slug}`, apps)), /<a href="\/[^"]*">/)
+})
+
+test('games get their own indexable pages with VideoGame data, and news posts are NewsArticles with FAQs', () => {
+  const list = pageFor('/games', apps)
+  assert.equal(list.status, 200)
+  assert.match(renderPage(shell, list), /"@type":"ItemList"[\s\S]*"@type":"VideoGame"/)
+  const snake = pageFor('/games/snake', apps)
+  assert.equal(snake.status, 200)
+  assert.match(snake.title, /Snake/)
+  assert.match(renderPage(shell, snake), /"isAccessibleForFree":true/)
+  assert.equal(pageFor('/games/nope', apps).status, 404)
+  assert.match(sitemapXml(apps), /\/games\/snake<\/loc>/)
+  assert.match(llmsTxt(apps), /\/games\/snake\)/)
+
+  const news = posts.find((p) => p.category === 'gaming')!
+  const html = renderPage(shell, pageFor(`/blog/${news.slug}`, apps))
+  assert.match(html, /"@type":"NewsArticle"/)
+  assert.match(html, /"@type":"FAQPage"[\s\S]*"@type":"Question"/)
 })

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { lineCells, placeWords } from '@/lib/games'
 import { cn } from '@/utils/cn'
-import { buzz, PIECE_COLORS, ScoreBar, useBest } from './shared'
+import { feedback, PIECE_COLORS, ScoreBar, useBest } from './shared'
 
 const SIZE = 10
 const COUNT = 6
@@ -50,7 +50,7 @@ export default function WordSearch() {
     const rev = [...cells].reverse().join()
     const hit = round.placed.find((p) => !found.includes(p.word) && (p.cells.join() === key || p.cells.join() === rev))
     if (hit) {
-      buzz(found.length + 1 === round.placed.length ? 60 : 20)
+      feedback('good')
       setFound([...found, hit.word])
       setNow(Date.now())
     }
@@ -126,6 +126,7 @@ export default function WordSearch() {
           { label: 'Best', value: best === null ? '—' : `${best}s` },
         ]}
         status={done ? `All found in ${seconds}s` : undefined}
+        outcome={done ? 'won' : undefined}
         onNew={() => {
           setRound(newRound())
           setFound([])

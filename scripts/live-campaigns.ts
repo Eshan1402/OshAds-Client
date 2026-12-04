@@ -29,7 +29,7 @@ for (const app of allDocs<MobileApp>('apps')) {
     endDate: day(365),
     budget: 0,
     spent: 0,
-    payoutModel: 'CPI',
+    payoutModel: 'CPA',
     bid: 0,
     targetInstalls: 0,
     dailyCap: 0,

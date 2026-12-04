@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { BLOCK, fit, fitsAnywhere, placeBlock, SHAPES } from '@/lib/games'
 import { cn } from '@/utils/cn'
-import { buzz, PIECE_COLORS, ScoreBar, useBest } from './shared'
+import { feedback, PIECE_COLORS, ScoreBar, useBest } from './shared'
 
 type Piece = { shape: Array<[number, number]>; color: number } | null
 const deal = (): Piece[] =>
@@ -60,7 +60,7 @@ export default function BlockPuzzle() {
     })
     setPicked(null)
     setHover(null)
-    buzz(lines ? 35 : 10)
+    feedback(lines ? 'great' : 'tick')
     return true
   }
 
@@ -105,6 +105,7 @@ export default function BlockPuzzle() {
       <ScoreBar
         items={[{ label: 'Score', value: g.score }, { label: 'Best', value: best ?? '—' }]}
         status={over ? 'No room left' : undefined}
+        outcome={over ? 'lost' : undefined}
         onNew={() => {
           setG(fresh())
           setPicked(null)

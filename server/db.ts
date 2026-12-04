@@ -85,6 +85,46 @@ export function seedDocs(force = false) {
   }
 }
 
+sql.exec(`
+  CREATE TABLE IF NOT EXISTS changes (
+    id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, user_name TEXT NOT NULL, kind TEXT NOT NULL,
+    doc_id TEXT NOT NULL, doc_name TEXT NOT NULL, field TEXT NOT NULL, before TEXT, after TEXT
+  );
+  CREATE INDEX IF NOT EXISTS changes_ts ON changes (ts);
+`)
+
+export interface Change { ts: number; user: string; kind: string; docId: string; docName: string; field: string; before: string | null; after: string | null }
+
+const show = (v: unknown) => (v === undefined || v === null || v === '' ? null : (typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 500))
+// Worked out by the server on every load, not typed in, so they aren't changes anyone made.
+const COMPUTED = new Set(['updatedAt', 'iconImage', 'screenshotImages', 'promoted', 'trendingRank', 'weeklyGrowth', 'spent', 'impressions', 'clicks', 'downloads', 'revenue'])
+
+/** Records one row per field that differs between two versions of a record (`before` null = created). */
+export function logChanges(user: string, kind: string, before: Record<string, unknown> | null, after: Record<string, unknown>) {
+  const insert = sql.prepare('INSERT INTO changes (ts, user_name, kind, doc_id, doc_name, field, before, after) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+  const name = String(after.name ?? after.id)
+  const ts = Date.now()
+  if (!before) return void insert.run(ts, user, kind, String(after.id), name, 'created', null, name)
+  // Icons and screenshots are large images: note that they changed, not their contents.
+  for (const field of ['iconImage', 'screenshotImages']) if (JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null)) insert.run(ts, user, kind, String(after.id), name, field, null, 'updated')
+  for (const field of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (COMPUTED.has(field)) continue
+    const [b, a] = [show(before[field]), show(after[field])]
+    if (b !== a) insert.run(ts, user, kind, String(after.id), name, field, b, a)
+  }
+}
+
+export function listChanges(limit = 2000): Change[] {
+  return (sql.prepare('SELECT ts, user_name, kind, doc_id, doc_name, field, before, after FROM changes ORDER BY id DESC LIMIT ?').all(limit) as Array<Record<string, unknown>>).map((r) => ({
+    ts: r.ts as number, user: r.user_name as string, kind: r.kind as string, docId: r.doc_id as string, docName: r.doc_name as string, field: r.field as string, before: r.before as string | null, after: r.after as string | null,
+  }))
+}
+
+export function getDoc(kind: Kind, id: string): Doc | null {
+  const row = sql.prepare('SELECT data FROM docs WHERE kind = ? AND id = ?').get(kind, id) as { data: string } | undefined
+  return row ? (JSON.parse(row.data) as Doc) : null
+}
+
 export function allDocs<T = Doc>(kind: Kind): T[] {
   return sql
     .prepare('SELECT data FROM docs WHERE kind = ? ORDER BY pos')

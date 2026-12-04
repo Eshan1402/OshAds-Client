@@ -249,6 +249,116 @@
   color-scheme: dark;
 }
 
+/*
+ * Public site theme ("Atelier"): warm ivory paper, warm ink, the OshAds royal blue as the one accent,
+ * editorial serif headlines over a clean sans, soft rounded surfaces. Set on <html> by PublicLayout so
+ * overlays outside the page (search, dialogs, cookie banner) match. The dashboard keeps its own theme.
+ */
+html.site {
+  --bg: #f4f1ea;
+  --surface: #fbfaf6;
+  --surface-2: #ebe6dc;
+  --surface-3: #e1dbcf;
+  --line: rgb(28 24 18 / 0.09);
+  --line-strong: rgb(28 24 18 / 0.18);
+  --fg: #15130f;
+  --muted: #57524a;
+  --subtle: #6b665d; /* 5.2:1 on the paper */
+  --accent: #1b3fd0;
+  --accent-hover: #1633ae;
+  --accent-soft: rgb(27 63 208 / 0.08);
+  --accent-text: #1b3fd0;
+  --logo: #1b3fd0;
+  --glass-bg: #fbfaf6;
+  --glass-bg-strong: rgb(251 250 246 / 0.82);
+  --glass-edge: rgb(28 24 18 / 0.09);
+  --glass-shadow: 0 1px 2px rgb(28 24 18 / 0.04), 0 18px 40px -24px rgb(28 24 18 / 0.25);
+  --shadow-lg: 0 30px 60px -36px rgb(28 24 18 / 0.35);
+  --shadow-xl: 0 40px 80px -40px rgb(28 24 18 / 0.45);
+  --ring: 0 0 0 3px rgb(27 63 208 / 0.25);
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  --ease-heavy: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+  scroll-behavior: auto; /* Lenis does the smoothing */
+}
+html.site.lenis, html.site.lenis body { height: auto; }
+/* Every page title on the public site is set in the serif, whatever weight the page asked for (the serif has one). */
+html.site main :is(h1, h2):not(.kicker, .kicker-muted) { font-family: var(--font-display); font-weight: 380; font-optical-sizing: auto; letter-spacing: -0.025em; line-height: 1.08; }
+html.site ::selection { background: #1b3fd0; color: #fff; }
+html.site :focus-visible { outline: 2px solid #1b3fd0; outline-offset: 3px; box-shadow: none; }
+
+/* A dark band inside the light site: everything in it reads the same tokens, so components need no dark variants. */
+.ink {
+  --bg: #12110e;
+  --surface: #1b1915;
+  --surface-2: #24211c;
+  --surface-3: #2e2a24;
+  --line: rgb(244 241 234 / 0.1);
+  --line-strong: rgb(244 241 234 / 0.2);
+  --fg: #f4f1ea;
+  --muted: #b5aea2;
+  --subtle: #a39c90;
+  --accent: #6f8fff;
+  --accent-hover: #8aa4ff;
+  --accent-soft: rgb(111 143 255 / 0.14);
+  --accent-text: #93abff;
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* A light screen inside a dark band (the games console): the paper tokens again. */
+.paper {
+  --bg: #f4f1ea; --surface: #fbfaf6; --surface-2: #ebe6dc; --surface-3: #e1dbcf;
+  --line: rgb(28 24 18 / 0.09); --line-strong: rgb(28 24 18 / 0.18);
+  --fg: #15130f; --muted: #57524a; --subtle: #6b665d;
+  --accent: #1b3fd0; --accent-hover: #1633ae; --accent-soft: rgb(27 63 208 / 0.08); --accent-text: #1b3fd0;
+  color-scheme: light; background-color: var(--bg); color: var(--fg);
+}
+
+/* Even line lengths: headings balance their lines, paragraphs avoid a lone last word. */
+html.site :is(h1, h2, h3) { text-wrap: balance; }
+html.site p { text-wrap: pretty; }
+
+/* Hero backdrop: soft pools of colour that drift like light through a window, and rings that breathe out from the dial. */
+@keyframes drift-a { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(12%, 8%) scale(1.15); } }
+@keyframes drift-b { 0%, 100% { transform: translate(0, 0) scale(1.1); } 50% { transform: translate(-10%, 6%) scale(0.9); } }
+@keyframes drift-c { 0%, 100% { transform: translate(0, 0) scale(0.95); } 50% { transform: translate(6%, -10%) scale(1.12); } }
+@keyframes ring-out { from { transform: scale(0.55); opacity: 0; } 25% { opacity: 0.55; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes settle { from { transform: translateY(18px) rotate(-8deg) scale(0.85); opacity: 0; } }
+@keyframes confetti-fall { to { transform: translate(var(--dx), 340px) rotate(var(--r)); opacity: 0; } }
+
+/* Content marked data-reveal fades up as it enters (see startReveal in lib/scroll). */
+html.reveal-on [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(32px); }
+html.reveal-on [data-reveal] { transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Paper grain over the whole site, and the thin reading-progress line. */
+.site-grain {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0.045; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.site-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 61; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+
+/* Small label above section titles: a blue dot, then spaced capitals. */
+@utility kicker {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-sans); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+  &::before { content: ''; width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); }
+}
+
+/* Serif headline type; italics carry the emphasis. */
+@utility serif {
+  font-family: var(--font-display); font-weight: 380; font-optical-sizing: auto; letter-spacing: -0.025em; line-height: 1.06;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -382,6 +492,9 @@
   font-weight: 600;
   letter-spacing: 0;
   color: var(--accent-text);
+}
+@utility kicker-muted {
+  font-family: var(--font-sans); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--subtle);
 }
 
 @media (prefers-reduced-motion: reduce) {

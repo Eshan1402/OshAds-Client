@@ -27,7 +27,7 @@ export default function SearchPage() {
   return (
     <PageTransition>
       <PageHeader eyebrow="Search" title={<>What are you <Accent>looking for?</Accent></>}>
-        <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-8 flex h-16 max-w-2xl items-center gap-3 rounded-full border border-line-strong bg-surface pl-6 pr-3 shadow-[0_16px_40px_-24px_rgb(10_20_48/0.4)] transition focus-within:border-accent focus-within:shadow-[var(--ring)]">
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-8 flex h-16 max-w-2xl items-center gap-3 rounded-full border border-line-strong bg-surface pl-6 pr-3 transition focus-within:border-accent focus-within:shadow-[var(--ring)]">
           <Search className="size-5 shrink-0 text-subtle" aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="App name, category, developer or keyword" aria-label="Search apps" autoFocus type="search" className="h-full min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-subtle" />
         </form>

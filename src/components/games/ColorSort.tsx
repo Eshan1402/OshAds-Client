@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { canPour, dealTubes, pour, sortedTubes, TUBE } from '@/lib/games'
-import { buzz, PIECE_COLORS, ScoreBar, useBest } from './shared'
+import { feedback, PIECE_COLORS, ScoreBar, useBest } from './shared'
 
 const COLORS = 5
 const TILT = 72 // degrees the bottle leans while pouring
@@ -45,7 +45,7 @@ export default function ColorSort() {
   const commit = (next: number[][], to: number) => {
     setTubes(next)
     setMoves((m) => m + 1)
-    buzz(sortedTubes([next[to]]) && next[to].length === TUBE ? 40 : 10)
+    feedback(sortedTubes([next[to]]) && next[to].length === TUBE ? 'great' : 'tick')
   }
 
   const tap = (i: number) => {
@@ -92,6 +92,7 @@ export default function ColorSort() {
       <ScoreBar
         items={[{ label: 'Moves', value: moves }, { label: 'Best', value: best ?? '—' }]}
         status={won ? `Sorted in ${moves} moves` : stuck ? 'No moves left' : undefined}
+        outcome={won ? 'won' : stuck ? 'lost' : undefined}
         onNew={() => {
           timers.current.forEach(clearTimeout)
           setAnim(null)

@@ -16,6 +16,7 @@ const SearchPage = lazy(() => import('@/pages/public/SearchPage'))
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
 const BlogPage = lazy(() => import('@/pages/public/BlogPage'))
 const BlogPostPage = lazy(() => import('@/pages/public/BlogPostPage'))
+const GamesPage = lazy(() => import('@/pages/public/GamesPage'))
 const RewardsPage = lazy(() => import('@/pages/public/RewardsPage'))
 const LoginPage = lazy(() => import('@/pages/public/LoginPage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
@@ -36,6 +37,7 @@ const TrafficPage = lazy(() => import('@/pages/dashboard/TrafficPage'))
 const ReportsPage = lazy(() => import('@/pages/dashboard/ReportsPage'))
 const NotificationsPage = lazy(() => import('@/pages/dashboard/NotificationsPage'))
 const SettingsPage = lazy(() => import('@/pages/dashboard/SettingsPage'))
+const MasterSheetPage = lazy(() => import('@/pages/dashboard/MasterSheetPage'))
 const RewardsReviewPage = lazy(() => import('@/pages/dashboard/RewardsReviewPage'))
 
 export const router = createBrowserRouter([
@@ -55,6 +57,8 @@ export const router = createBrowserRouter([
       { path: '/brands', element: <BrandsPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/rewards', element: <RewardsPage /> },
+      { path: '/games', element: <GamesPage /> },
+      { path: '/games/:id', element: <GamesPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
@@ -85,6 +89,7 @@ export const router = createBrowserRouter([
       { path: 'reports', element: <ProtectedRoute permission="reports:export"><ReportsPage /></ProtectedRoute> },
       { path: 'rewards', element: <RewardsReviewPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'sheet', element: <MasterSheetPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage title="Page not found" message="This dashboard page doesn’t exist." /> },
     ],

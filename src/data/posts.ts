@@ -1,10 +1,15 @@
 /**
- * Published blog posts. Agents draft in content/drafts/; a person reviews and adds them here.
+ * Published posts. The Blog lists only the news categories (blogCategories): world news, technology, gaming and
+ * trending stories, nothing about apps. The older app guides keep their own pages and links but aren't on the Blog. Agents draft in content/drafts/; a person reviews and adds them here.
  * `body` uses `## ` headings, `- ` lists, blank lines between paragraphs, and `[text](/link)` links.
  */
-export type PostCategory = 'safety' | 'money' | 'guides' | 'games'
+export type PostCategory = 'world' | 'tech' | 'gaming' | 'trending' | 'safety' | 'money' | 'guides' | 'games'
 
 export const postCategories: Array<{ slug: PostCategory; name: string }> = [
+  { slug: 'world', name: 'World' },
+  { slug: 'tech', name: 'Technology' },
+  { slug: 'gaming', name: 'Gaming' },
+  { slug: 'trending', name: 'Trending' },
   { slug: 'safety', name: 'App safety' },
   { slug: 'money', name: 'Loans & money' },
   { slug: 'guides', name: 'App guides' },
@@ -20,10 +25,288 @@ export interface Post {
   body: string
 }
 
+/** The categories shown on the Blog, in filter order. */
+export const blogCategories: PostCategory[] = ['world', 'tech', 'gaming', 'trending']
+
+/** What the Blog lists: posts in the news categories. */
+export const isBlogPost = (p: Post) => blogCategories.includes(p.category)
+
 /** Reading time at about 200 words a minute. */
 export const readMinutes = (p: Post) => Math.max(1, Math.round(p.body.split(/\s+/).length / 200))
 
 export const posts: Post[] = [
+  {
+    slug: 'google-ai-training-opt-out-search-history',
+    title: 'Google now lets you keep your Search history and still opt out of AI training',
+    excerpt: 'A new Google setting separates the two: keep Search, Maps and Shopping history on, but stop it training Google’s AI. What changed and where to find it.',
+    category: 'tech',
+    date: '2026-12-04',
+    body: `Until now, Google gave you an all-or-nothing choice. If you wanted your Search activity kept out of the training of its generative AI models, the only built-in way was to switch off your Search history altogether, losing the personalised results and the easy "what was that thing I looked up" trail that come with it.
+
+That changed this week. Google has added a separate control that lets you keep your history on while opting future activity out of AI training.
+
+## What the new setting covers
+
+According to Google's announcement, as reported by BleepingComputer, TechRepublic and others, the control applies to activity in Google Search, Maps and Shopping. With it switched off, your future activity in those services is not used to train Google's generative AI models, while your history keeps working as before.
+
+Two details worth knowing:
+
+- It covers future activity. It doesn't remove what was already used.
+- It names Search, Maps and Shopping. Don't assume it covers every other Google service.
+
+## How to find it
+
+Google says the setting is rolling out worldwide over the coming months, so you may not see it yet. When it reaches your account, it sits in your Google Account under My Activity, on the Search history (Search Services History) page. Reports describe it as an option to allow model training with your Search history: untick it to opt out.
+
+If you want to opt out before the new option appears, the old route still works: pause Search history. You can turn history back on once the separate control arrives.
+
+## Why this matters
+
+Search history is one of the most personal records most people have: health worries, money questions, places, plans. Letting people keep the convenience without handing that history to AI training is a change privacy advocates have asked for since AI features arrived in Search. Work and school accounts may be managed differently: their administrators can switch training off for everyone.
+
+## Frequently asked questions
+
+Does opting out turn off AI features in Search? No. It only stops your future activity being used to train the models. You can still use AI answers.
+
+Is the setting available everywhere? Google says it is rolling out globally over the coming months.
+
+Does it delete my history? No. Your history stays unless you delete it yourself.
+
+Sources: Google's announcement as reported by BleepingComputer, TechRepublic, Tom's Guide and Android Headlines, November 30 to December 1, 2026.`,
+  },
+  {
+    slug: 'anthropic-delays-next-ai-model-training',
+    title: 'Anthropic delays training its next AI model by at least six weeks. Here’s why',
+    excerpt: 'The Claude maker is holding back its next frontier model to raise its safety and security bar first. What was announced and why it matters for AI.',
+    category: 'tech',
+    date: '2026-12-04',
+    body: `One of the leading AI labs has just told the world it is slowing down. Anthropic, the company behind the Claude models, says it is delaying the start of pretraining for its next frontier AI model by at least six weeks.
+
+## What Anthropic announced
+
+In a post from chief executive Dario Amodei, the company said it had decided to raise its alignment and security requirements before training its next generation of models. Reports in Decrypt, InfoWorld and others say pretraining that had been expected to begin around now is now not expected before January.
+
+The pause isn't open-ended in the other direction either. Amodei said that if the company isn't satisfied with its safety and security progress by January, it will delay again.
+
+According to the same reports, Anthropic is also:
+
+- moving more of its technical staff onto safety and security work;
+- adding a rule that a newly trained frontier model can't be used to help build the next one for a set period after it is trained, a brake on AI speeding up its own development.
+
+## Was something wrong?
+
+Coverage says the company described the delay as a precaution, not a reaction to a specific incident. The point is to have stronger protections in place before a more capable model exists, rather than adding them afterwards.
+
+## Why it matters
+
+The big AI labs have been racing to release ever more capable models every few months. A lab choosing to wait, and saying publicly that it will wait longer if it isn't ready, is unusual. Commentators are split: some call it the responsible thing to do, others point out that it costs Anthropic time against competitors and argue that the company wants the same limits applied to its rivals by law. Whether governments take up that idea is the next thing to watch.
+
+## Frequently asked questions
+
+Does this affect Claude today? The delay is about training the next model. Existing Claude models aren't being withdrawn.
+
+When will the next model arrive? Training isn't expected to start before January, and the company says it may wait longer.
+
+Sources: Anthropic's announcement as reported by Decrypt, InfoWorld and other outlets, early December 2026.`,
+  },
+  {
+    slug: 'nvidia-jensen-huang-congress-china-chips',
+    title: 'Nvidia’s Jensen Huang faces Congress over AI chips reaching China',
+    excerpt: 'Lawmakers questioned Nvidia’s CEO over claims its AI chips were diverted to China. What he said, what senators want, and what Nvidia is changing.',
+    category: 'trending',
+    date: '2026-12-04',
+    body: `The world's most valuable chip company spent this week in the spotlight in Washington. Nvidia chief executive Jensen Huang faced questions from US lawmakers over claims that the company's advanced AI chips have been reaching China despite US export controls.
+
+## What happened
+
+Huang faced closed-door questions from House committees on December 1, followed by public testimony before the Senate Banking Committee. Reporting from NPR member stations and TheWrap, citing Reuters, says Huang maintained that Nvidia had complied with US export laws and had not compromised national security.
+
+## What lawmakers say
+
+Not everyone is convinced. Tom's Hardware reports that a bipartisan group of senators wrote to the Commerce Department asking it to suspend Nvidia's AI chip export licences to China and to intermediaries, arguing that Huang's earlier public claims that there was no evidence of chip diversion were contradicted by available reporting. Separately, reports say the US Justice Department is investigating a company called Megaspeed over possible chip smuggling.
+
+These are allegations and investigations. Nvidia denies breaking the law, and no wrongdoing by Nvidia has been established.
+
+## What Nvidia is changing
+
+Nvidia says it will hire a chief compliance officer to oversee how the company follows export controls and trade laws.
+
+## Why it matters
+
+AI chips have become a question of national security. The US restricts which chips can be sold to China, and smuggling or re-selling through other countries undercuts those rules. What happens next, from tighter licences to new laws, will shape who can build the most powerful AI systems, and could affect the price and supply of AI hardware worldwide.
+
+## Frequently asked questions
+
+Did Nvidia admit to smuggling? No. Huang said the company follows export law. The diversion claims concern chips reaching China through third parties.
+
+Could Nvidia lose its licences to sell to China? Senators have asked for that. It is up to the Commerce Department.
+
+Sources: NPR member stations (WUSF, WUNC), TheWrap citing Reuters, Tom's Hardware, December 1 to 4, 2026.`,
+  },
+  {
+    slug: 'el-nino-2026-peak-what-to-expect',
+    title: 'El Niño is peaking now, and could be one of the strongest on record. What to expect',
+    excerpt: 'The UN weather agency says this El Niño peaks around December, with effects lasting well into 2027. What El Niño is and how it changes weather worldwide.',
+    category: 'world',
+    date: '2026-12-04',
+    body: `The Pacific Ocean is having an outsized effect on the world's weather this winter. The World Meteorological Organization (WMO), the UN's weather agency, says the current El Niño is reaching its peak around now, and its effects will last well into next year.
+
+## What is El Niño?
+
+El Niño is a natural warming of the surface of the central and eastern tropical Pacific that happens every few years. Because the Pacific is so large, that extra warmth shifts rainfall and wind patterns around the world, bringing floods to some places and drought to others. It also adds heat to the whole planet, which is why El Niño years often set temperature records.
+
+## How strong is this one?
+
+In its October update the WMO said the event could become one of the strongest since at least 1950, forecasting a peak around December with near-certain odds that it continues through December to February. Many news reports call it a "super El Niño", although the WMO itself doesn't use that term. This week the agency said the effects are nearing their peak but will last well into 2027.
+
+## What it usually brings
+
+Every El Niño is different, but these patterns are common:
+
+- Drier conditions and higher wildfire risk in parts of Australia, Indonesia and southern Africa.
+- Weaker monsoon rain in parts of South Asia, which can hit farming.
+- Heavier rain and flood risk along the west coast of South America and in parts of East Africa.
+- Milder winters in parts of northern North America and wetter weather across the southern United States.
+- Pressure on food prices where key crops are affected.
+
+## What happens next
+
+El Niño events usually fade during the first half of the following year. Forecasters will be watching whether the Pacific swings the other way into La Niña later in 2027. Local weather services are the best guide to what it means where you live.
+
+## Frequently asked questions
+
+Is El Niño caused by climate change? No, it is a natural cycle. But it happens on top of a warming climate, which is why El Niño years tend to break heat records.
+
+How long will this El Niño last? The WMO expects its effects to continue well into 2027.
+
+Sources: World Meteorological Organization updates (October and December 2026), as reported by Down To Earth, SBS News and Khaleej Times.`,
+  },
+  {
+    slug: 'gta-6-pc-mobile-download-fake',
+    title: 'GTA 6 on PC or mobile? Why every download link right now is fake',
+    excerpt: 'GTA 6 is out on PS5 and Xbox, but not on PC, Android or iPhone. Why "GTA 6 PC", "APK" and "early access" downloads are malware, and how to stay safe.',
+    category: 'gaming',
+    date: '2026-12-04',
+    body: `Grand Theft Auto VI finally launched on November 19, 2026, after Rockstar delayed it twice: first from autumn 2025 to May 26, 2026, then again to November 19. It is out on PlayStation 5 and Xbox Series X|S. That's it. There is no PC version and no mobile version, and that gap is exactly what scammers are using.
+
+## Is GTA 6 on PC?
+
+Not yet. Rockstar has not announced a PC release date, and there are no official PC pre-orders on Steam, the Epic Games Store or the Rockstar Games Launcher. Reports guess at 2027, but nothing is confirmed. Rockstar's past games came to PC a year or more after the console launch, so a wait is likely.
+
+That means any site offering a "GTA 6 PC download", "repack", "ISO" or "crack" today is not offering the game.
+
+## Is GTA 6 on Android or iPhone?
+
+No. There is no GTA 6 for Android or iOS, and Rockstar hasn't announced one. A "GTA 6 APK", "GTA 6 mobile" app or "GTA 6 Mod APK, 100% real" is fake, whatever the video or the page says.
+
+## What the fake downloads actually do
+
+Security companies including Malwarebytes and McAfee have tracked a wave of GTA 6 scams around the launch. Researchers report that fake PC installers and huge "GTA 6 ISO" files contain password-stealing malware, which grabs saved browser logins, cookies and crypto wallets. Fake APKs have shown adware and harmful behaviour, and fake "early access" or "demo" sites take card or crypto payments and give you nothing, or malware.
+
+## 5 signs a GTA 6 offer is a scam
+
+- It offers the game on PC, Android or iPhone. Those versions don't exist yet.
+- It asks you to download an installer, APK or ISO from a site that isn't Steam, Epic, Rockstar, PlayStation Store or Microsoft Store.
+- It asks you to complete a survey, install other apps or "verify you're human" before the download.
+- It is far cheaper than the official price, or only takes crypto or gift cards.
+- It promises free GTA Online money, a "PS5 emulator", or a key generator.
+
+## Already downloaded something?
+
+Disconnect the device from the internet and uninstall the app or delete the file. Then, from a different, clean device, change the passwords for your email, banking, PlayStation, Xbox, Steam and Rockstar accounts, and turn on two-step login. If you paid, call your bank and dispute the payment. In India you can report it on the cybercrime helpline, 1930. Before you install anything, run through our [checklist for checking an app is safe](/blog/check-app-safe-before-install).
+
+## Want something to play right now?
+
+While you wait for a PC version, our [free browser games](/games) need no download at all: Snake, Bubble Shooter, Block Puzzle and more, right in your browser.
+
+## Frequently asked questions
+
+When is GTA 6 coming to PC? Rockstar hasn't said. Treat any date you see as a guess until Rockstar announces it.
+
+Can I play GTA 6 on my phone through cloud gaming? Only through official cloud services linked to a console account, and only where those services offer it. A standalone "GTA 6 mobile" app is not real.
+
+Where can I buy GTA 6 safely? From the PlayStation Store, the Microsoft Store, or a well-known retailer.
+
+Sources: Rockstar Games, Xbox Store listing, Malwarebytes and McAfee security research, November and December 2026.`,
+  },
+  {
+    slug: 'ps5-sold-out-refurbished-gta-6',
+    title: 'PS5 sold out after GTA 6: Sony’s refurbished consoles, prices and scams to avoid',
+    excerpt: 'New PS5s are hard to find after GTA 6. Sony is taking pre-orders for refurbished consoles. Prices, what you get, and how to avoid fake PS5 sellers.',
+    category: 'gaming',
+    date: '2026-12-04',
+    body: `GTA 6 has done what everyone expected: it has sold a lot of PlayStation 5 consoles. In the weeks since the game launched on November 19, new PS5 and PS5 Pro consoles have shown as unavailable on Sony's own US store, and retail stock in the US and UK is thin heading into Christmas.
+
+## Sony's answer: refurbished PS5 pre-orders
+
+In early December, Sony opened pre-orders on PlayStation Direct in the US for certified refurbished PS5 Slim consoles. Reports from outlets including Gizmochina and TechRadar give these details:
+
+- Digital Edition bundle: $499. Disc bundle: $549.
+- That is about $100 less than Sony's current list prices for new consoles, which Sony has raised more than once as component costs have climbed.
+- Shipping is listed for December 18, so delivery before Christmas is likely but not guaranteed.
+- Each comes with a 12-month warranty, and orders may be limited per household.
+
+Prices at other retailers vary, and some refurbished consoles are listed at or near the new price. Compare before you buy.
+
+## Is a refurbished PS5 worth it?
+
+A refurbished console from Sony itself is checked, repaired where needed, and comes with a warranty, so it is a sensible way to get a PS5 this month. A "refurbished" console from an unknown seller is a different thing: ask who refurbished it and what warranty you get, and walk away if the answer is vague.
+
+## PS5 scams to watch for this Christmas
+
+When something is sold out, fake sellers appear. Watch for:
+
+- Social media posts and messages offering PS5s "in stock now" at a discount, paid by bank transfer, UPI to a person, gift cards or crypto.
+- Lookalike store websites and apps. Check the address carefully and open the store yourself instead of tapping an ad. Our guide to [spotting fake shopping apps](/blog/black-friday-fake-shopping-apps) covers this.
+- "Your order is delayed, pay a small fee" texts. Check the order in the real store app instead. See [fake delivery texts](/blog/fake-delivery-text-scam).
+- Listings with only photos of the box, or a seller who won't meet or use a platform with buyer protection.
+
+Pay with a card or a payment method that offers buyer protection, and never pay a stranger to "hold" a console for you.
+
+## Frequently asked questions
+
+When will PS5 stock come back? Sony hasn't given a date. Some reports expect supply and prices to settle in early 2027.
+
+Can I buy Sony's refurbished PS5 outside the US? The pre-orders reported so far are on PlayStation Direct in the US. Check Sony's official store for your country.
+
+Is GTA 6 included? Check the bundle you are buying: the refurbished bundles are sold as console bundles, and the game may not be included.
+
+Sources: PlayStation Direct, Gizmochina, TechRadar and Tom's Guide stock coverage, December 2–4, 2026.`,
+  },
+  {
+    slug: 'gaming-news-this-week-steam-next-fest-cancelled',
+    title: 'Gaming news this week: Steam Next Fest cancelled, the GTA 6 port fight and The Game Awards',
+    excerpt: 'Valve cancels the February 2027 Steam Next Fest, Take-Two goes after unofficial GTA 6 PC ports, and The Game Awards arrive on December 10.',
+    category: 'gaming',
+    date: '2026-12-04',
+    body: `The week's biggest talking points in gaming, explained in plain words.
+
+## Valve cancels the February 2027 Steam Next Fest
+
+Valve has called off the Steam Next Fest planned for February 22 to March 1, 2027. Next Fest is the free demo festival that gives small studios their biggest shot at attention on Steam, so the decision has upset a lot of developers.
+
+Valve's reason is a backlog. It says a sharp rise in new games, demos and developers signing up has left its review team overwhelmed, and new developers are waiting longer than usual to get onto Steam. Many players and reporters link that flood to the surge of quickly made, AI-generated games. Valve says the next Next Fest will be in June 2027 and that it will share an update early in 2027. Demos can still be released outside the festival once they pass review.
+
+Why it matters: if you play indie games, expect fewer big demo weeks in early 2027, and more noise in Steam's new releases while Valve catches up.
+
+## GTA 6 on PC: Take-Two goes after unofficial ports
+
+GTA 6 is only on PS5 and Xbox Series X|S, but fan projects claiming to bring it to PC have been circulating. Reports say Take-Two has been issuing takedowns against them. Meanwhile, fake "GTA 6 PC" and "GTA 6 APK" downloads are spreading malware. We explain how to spot them in [why every GTA 6 PC or mobile download is fake](/blog/gta-6-pc-mobile-download-fake).
+
+## The PS5 shortage
+
+GTA 6 demand has left new PS5 consoles sold out on Sony's US store, and Sony is now taking pre-orders for refurbished consoles. Prices and what to watch for are in our [PS5 refurbished guide](/blog/ps5-sold-out-refurbished-gta-6).
+
+## The Game Awards 2026: December 10
+
+The Game Awards are set for December 10 at the Peacock Theater in Los Angeles. Expect new game announcements and trailers alongside the awards. With GTA 6 launching in November, its place in the awards is already one of the most-argued topics of the year.
+
+## Your quick-play break
+
+Between the trailers and the takedowns, our [free browser games](/games) are one tap away. No download, no sign-up.
+
+Sources: Valve's announcement as reported by Shacknews, Video Games Chronicle and TechRadar (December 1, 2026); Sony PlayStation Direct; Malwarebytes. We update this page as stories develop.`,
+  },
   {
     slug: 'black-friday-fake-shopping-apps',
     title: 'Black Friday 2026: how to spot fake shopping apps and deals',
@@ -252,7 +535,7 @@ How do I avoid this during big sales? Keep track of what you ordered and where, 
 
 ## Free games you can play right now on OshAds
 
-All of these run in your browser at [OshAds games](/#games), free and with no sign-up. Your best scores are saved on your device.
+All of these run in your browser at [OshAds games](/games), free and with no sign-up. Your best scores are saved on your device.
 
 - Farm Stand: pick crops, stock your stall, serve customers and grow your farm with upgrades and helpers.
 - Memory Match: flip cards and pair the app logos in as few moves as you can.
@@ -548,7 +831,7 @@ How is the score counted? Your best result is the fewest moves to finish, saved 
 
 Want more quick games? See our list of [free games with no download](/blog/free-games-no-download).
 
-[Play Color Sort](/#games)`,
+[Play Color Sort free](/games/colorsort)`,
   },
   {
     slug: 'block-puzzle-strategy',
@@ -580,6 +863,6 @@ When does the game end? When none of your three remaining pieces fits anywhere o
 
 Where can I play? Block Puzzle runs free in your browser on OshAds, with no download. See our list of [free browser games](/blog/free-games-no-download).
 
-[Play Block Puzzle](/#games)`,
+[Play Block Puzzle free](/games/blocks)`,
   },
 ]

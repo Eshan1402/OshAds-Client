@@ -97,7 +97,7 @@ export default function CampaignDetailPage() {
           ['Downloads', formatNumber(c.downloads)],
           ['CTR', formatPercent(m.ctr)],
           ['Conversion', formatPercent(m.conversion)],
-          ['eCPI', m.ecpi ? formatCurrencyPrecise(m.ecpi) : '—'],
+          ['eCPA', m.ecpi ? formatCurrencyPrecise(m.ecpi) : '—'],
         ].map(([k, v]) => (
           <div key={k} className="card p-4">
             <p className="text-xs text-subtle">{k}</p>

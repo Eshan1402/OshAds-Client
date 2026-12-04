@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { carryCap, FARM_H as H, FARM_W as W, farmGoal, GROW_S, newFarm, PADS, SPOT, stepFarm, type Crop, type Farm, type FarmPad, type FarmSave, type Worker } from '@/lib/games'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { cn } from '@/utils/cn'
-import { ARROWS, buzz } from './shared'
+import { ARROWS, feedback } from './shared'
 
 const STICK = 40 // px of drag for full speed
 const SHIRTS = ['#E11D48', '#7C3AED', '#0891B2', '#EA580C', '#DB2777', '#0D9488']
@@ -466,8 +466,8 @@ export default function FarmStand() {
           const v = 60 + Math.random() * 120
           confetti.push({ x: PADS[id].x, y: PADS[id].y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, col: ['#FACC15', '#F97316', '#22C55E', '#FFFFFF', '#E11D48'][i % 5], age: 0 })
         }
-        buzz(30)
-      } else if (f.coins !== was.coins || f.carry.length !== was.carry) buzz(6)
+        feedback('great')
+      } else if (f.coins !== was.coins || f.carry.length !== was.carry) navigator.vibrate?.(6)
 
       if (f.level.wheat !== painted) paintGround(gc, !!(painted = f.level.wheat))
       c.drawImage(ground, 0, 0, W, H)

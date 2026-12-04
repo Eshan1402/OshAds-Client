@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion'
-import { BarChart3, CheckCircle2, MousePointerClick, RefreshCcw, ShieldCheck, Smartphone, Sparkles, UserRound } from 'lucide-react'
+import { BarChart3, CheckCircle2, MousePointerClick, RefreshCcw, ShieldCheck, Smartphone, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { brands } from '@/data/brands'
 import { categories } from '@/data/categories'
 import { LEAD_INTERESTS } from '@/data/leads'
@@ -13,13 +12,14 @@ import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Form'
 import { Accent, Chip, Container, Cta, Heading, InkHero, Panel, Section } from '@/components/site/Site'
+import { HeroBackdrop } from './home/Hero'
 
 const ease = [0.16, 1, 0.3, 1] as const
 const MARKETS = [...new Set(brands.map((b) => b.country).filter(Boolean))] as string[]
 const PARTNERS = ['AppsFlyer', 'Adjust', 'Branch', 'Singular']
 
 const SERVICES = [
-  { icon: Smartphone, title: 'Install campaigns', body: 'Reach people comparing apps in your category and pay per confirmed install (CPI) or per action (CPA).', span: 'lg:col-span-4', tone: 'accent' },
+  { icon: Smartphone, title: 'Install campaigns', body: 'Reach people comparing apps in your category and pay per confirmed install or action (CPA).', span: 'lg:col-span-4', tone: 'accent' },
   { icon: RefreshCcw, title: 'Engagement and reactivation', body: 'Bring back users who installed but stopped using your app.', span: 'lg:col-span-2' },
   { icon: MousePointerClick, title: 'Clicks and reach', body: 'Drive traffic to your store page or site on CPC or CPM.', span: 'lg:col-span-2' },
   { icon: BarChart3, title: 'Live reporting', body: `Impressions, clicks and installs by country and device, with postbacks to ${PARTNERS.join(', ')}.`, span: 'lg:col-span-2' },
@@ -37,7 +37,6 @@ export default function BrandsPage() {
   useDocumentTitle('Grow your app with OshAds')
   const reduced = usePrefersReducedMotion()
   const live = useQuery('apps:list:all', () => appsService.list()).data
-  const logos = (live ?? []).filter((a) => a.iconImage).slice(0, 12)
   const liveCategories = categories.filter((c) => live?.some((a) => a.category === c.slug))
   const enter = (delay: number) => ({
     initial: reduced ? false : ({ opacity: 0, y: 14 } as const),
@@ -47,36 +46,24 @@ export default function BrandsPage() {
 
   return (
     <>
-      <InkHero labelledBy="brands-title">
-        <Container className="grid items-center gap-14 pb-24 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <div>
-            <motion.p {...enter(0)} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-white/80">
-              <Sparkles className="size-4 text-[#9db4ff]" aria-hidden /> Performance marketing for apps
-            </motion.p>
-            <motion.h1 {...enter(0.05)} id="brands-title" className="mt-7 max-w-[17ch] text-[44px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[58px] lg:text-[64px]">
-              Grow your app with people <Accent invert>already looking.</Accent>
-            </motion.h1>
-            <motion.p {...enter(0.12)} className="mt-6 max-w-[44ch] text-lg leading-relaxed text-white/70">
-              We put your app in front of people comparing apps, and you pay per install, action or click.
-            </motion.p>
-            <motion.div {...enter(0.18)} className="mt-9 flex flex-wrap items-center gap-4">
-              <Cta to="#contact" variant="light" size="lg">Talk to us</Cta>
-              <a href="#how" className="px-2 text-[15px] font-semibold text-white/80 underline-offset-4 transition hover:text-white hover:underline">How it works</a>
-            </motion.div>
-          </div>
-          <motion.div {...enter(0.12)} aria-label="Some of the apps we promote">
-            <Panel tone="night" inner="grid grid-cols-4 gap-3 p-4 sm:gap-4 sm:p-6">
-              {logos.length
-                ? logos.map((a) => (
-                    <Link key={a.id} to={`/app/${a.slug}`} title={a.name} className="grid aspect-square place-items-center rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10 transition hover:bg-white/10">
-                      <img src={a.iconImage} alt={a.name} className="size-full rounded-[22%] bg-white object-cover" loading="lazy" />
-                    </Link>
-                  ))
-                : Array.from({ length: 12 }).map((_, i) => <span key={i} className="aspect-square rounded-2xl bg-white/[0.06]" />)}
-            </Panel>
+      <section aria-labelledby="brands-title" className="relative isolate -mt-[76px] overflow-hidden pt-[76px]">
+        <HeroBackdrop />
+        <Container className="flex min-h-[min(78svh,720px)] flex-col items-center justify-center pb-28 pt-16 text-center sm:pt-20">
+          <motion.p {...enter(0)} className="kicker">
+            Performance marketing for apps
+          </motion.p>
+          <motion.h1 {...enter(0.05)} id="brands-title" className="serif mt-6 max-w-4xl text-[clamp(2.6rem,5.4vw,5rem)] text-fg">
+            Grow your app with people <Accent>already looking.</Accent>
+          </motion.h1>
+          <motion.p {...enter(0.12)} className="mt-6 max-w-[46ch] text-[clamp(1.05rem,1.3vw,1.2rem)] leading-relaxed text-muted">
+            We put your app in front of people comparing apps, and you pay per install, action or click.
+          </motion.p>
+          <motion.div {...enter(0.18)} className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <Cta to="#contact" size="lg">Talk to us</Cta>
+            <a href="#how" className="px-2 text-[15px] font-semibold text-fg/80 underline-offset-4 transition hover:text-fg hover:underline">How it works</a>
           </motion.div>
         </Container>
-      </InkHero>
+      </section>
 
       {/* Real numbers from the catalogue, on a band that overlaps the hero */}
       <section aria-label="OshAds in numbers" className="relative z-10 -mt-12">
@@ -107,15 +94,15 @@ export default function BrandsPage() {
             const featured = 'tone' in rest
             return (
               <Panel key={title} tone={featured ? 'tint' : 'white'} className={span} inner="p-8">
-                <span className={cn('grid size-12 place-items-center rounded-2xl', featured ? 'bg-accent text-white shadow-[0_12px_24px_-12px_rgb(27_63_208/0.8)]' : 'bg-surface-2 text-accent-text')}>
+                <span className={cn('grid size-12 place-items-center rounded-2xl', featured ? 'bg-accent text-white' : 'bg-surface-2 text-accent-text')}>
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <h3 className={cn('mt-7 font-semibold tracking-[-0.02em] text-fg', featured ? 'text-[26px]' : 'text-lg')}>{title}</h3>
                 <p className="mt-2.5 max-w-[52ch] text-sm leading-relaxed text-muted">{body}</p>
                 {featured && (
                   <ul className="mt-7 flex flex-wrap gap-2" aria-label="Pricing models">
-                    {['CPI', 'CPA', 'CPC', 'CPM'].map((m) => (
-                      <li key={m} className="rounded-full border border-[#cfd9fb] bg-surface px-3.5 py-1 font-mono text-xs font-medium text-fg">{m}</li>
+                    {['CPA', 'CPC', 'CPM'].map((m) => (
+                      <li key={m} className="rounded-full border border-line-strong bg-surface px-3.5 py-1 font-mono text-xs font-medium text-fg">{m}</li>
                     ))}
                   </ul>
                 )}
@@ -131,7 +118,7 @@ export default function BrandsPage() {
           {STEPS.map((step, i) => (
             <li key={step.title}>
               <div className="flex items-center gap-4">
-                <span className="num grid size-12 shrink-0 place-items-center rounded-full bg-night text-sm font-semibold text-white">{i + 1}</span>
+                <span className="num grid size-12 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold text-fg ring-1 ring-line-strong">{i + 1}</span>
                 {i < STEPS.length - 1 && <span className="hidden h-px flex-1 bg-[linear-gradient(to_right,var(--line-strong),transparent)] md:block" aria-hidden />}
               </div>
               <h3 className="mt-7 text-xl font-semibold tracking-[-0.02em] text-fg">{step.title}</h3>
@@ -175,14 +162,14 @@ export default function BrandsPage() {
       <InkHero labelledBy="contact-title" className="scroll-mt-20">
         <Container className="grid gap-14 py-20 sm:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div id="contact" className="scroll-mt-24">
-            <p className="text-[13px] font-semibold text-[#9db4ff]">Contact</p>
+            <p className="text-[13px] font-semibold text-accent">Contact</p>
             <h2 id="contact-title" className="mt-4 text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px]">
               Let&apos;s talk about <Accent invert>your app.</Accent>
             </h2>
-            <p className="mt-5 max-w-[40ch] text-[17px] leading-relaxed text-white/70">Tell us about your app and what you want to achieve. Our team replies by email.</p>
-            <ul className="mt-10 space-y-4 text-[15px] text-white/75">
+            <p className="mt-5 max-w-[40ch] text-[17px] leading-relaxed text-muted">Tell us about your app and what you want to achieve. Our team replies by email.</p>
+            <ul className="mt-10 space-y-4 text-[15px] text-fg/80">
               {['Priced per install, action, click or thousand impressions', 'Reporting by country and device', `Works with ${PARTNERS.join(', ')}`].map((t) => (
-                <li key={t} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#9db4ff]" aria-hidden /> {t}</li>
+                <li key={t} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden /> {t}</li>
               ))}
             </ul>
           </div>

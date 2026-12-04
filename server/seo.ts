@@ -4,8 +4,9 @@
  * the normal app; search engines and AI crawlers (which don't run JavaScript) see real, distinct pages.
  */
 import { categories, categoryBySlug } from '../src/data/categories'
-import { posts } from '../src/data/posts'
+import { isBlogPost, posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
+import { gameById, games, type GameInfo } from '../src/data/games'
 import type { MobileApp } from '../src/types'
 
 const SITE = (process.env.SITE_URL ?? 'https://click.oshads.com').replace(/\/$/, '')
@@ -19,6 +20,21 @@ const clip = (s: string, n = 158) => (s.length > n ? `${s.slice(0, n - 1).trimEn
 const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`
 const list = (items: string[]) => (items.length ? `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>` : '')
 const appItem = (a: MobileApp) => `${link(`/app/${a.slug}`, a.name)}: ${esc(a.tagline)}`
+/** schema.org VideoGame for a free game that runs in the browser. */
+const videoGame = (g: GameInfo) => ({
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: g.name,
+  description: g.about,
+  url: `${SITE}/games/${g.id}`,
+  genre: g.genre,
+  gamePlatform: 'Web browser',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: NAME, url: SITE },
+})
 const crumbs = (trail: Array<[string, string]>) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -38,11 +54,24 @@ const markdown = (md: string) =>
     })
     .join('')
 
+/** FAQPage from a post's "Frequently asked questions" section, where each paragraph is "Question? Answer." */
+const faq = (md: string) => {
+  const section = md.split(/^## Frequently asked questions\s*$/m)[1]?.split(/^## /m)[0]
+  const qs = (section ?? '').trim().split(/\n\s*\n/).map((b) => b.replace(/\n/g, ' ').match(/^(.+?\?)\s+(.+)$/)).filter((m): m is RegExpMatchArray => !!m)
+  return qs.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qs.map(([, q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) }] : []
+}
+
 const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> & { body?: (apps: MobileApp[]) => string }> = {
   '/explore': { title: `Explore all apps · ${NAME}`, h1: 'Explore apps', description: 'Browse every app listed on OshAds by category, with plain-language descriptions and links to the official stores.', body: (apps) => list(apps.map(appItem)) },
   '/trending': { title: `Trending apps this week · ${NAME}`, h1: 'Trending apps this week', description: 'The apps OshAds visitors are viewing and installing most this week.', body: (apps) => list([...apps].sort((a, b) => (a.trendingRank ?? 999) - (b.trendingRank ?? 999)).slice(0, 20).map(appItem)) },
   '/categories': { title: `App categories · ${NAME}`, h1: 'App categories', description: 'Find apps by category: small loans, banking, trading, crypto, insurance, shopping, food and more.', body: () => list(categories.map((c) => `${link(`/categories/${c.slug}`, c.name)}: ${esc(c.description)}`)) },
-  '/blog': { title: `Guides and tips · ${NAME}`, h1: 'Guides and tips', description: 'Plain-language guides on staying safe with apps, borrowing and money apps, and getting more from your phone.', body: () => list(posts.map((p) => `${link(`/blog/${p.slug}`, p.title)}: ${esc(p.excerpt)}`)) },
+  '/games': {
+    title: `Free online games, no download · ${NAME}`,
+    h1: 'Free online games, no download',
+    description: 'Play 7 free browser games on phone or computer: Snake, Bubble Shooter, Block Puzzle, Word Search, Color Sort, Memory Match and Farm Stand. No sign-up.',
+    body: () => games.map((g) => `<h2>${link(`/games/${g.id}`, g.name)}</h2><p>${esc(g.about)}</p><p>${esc(`How to play: ${g.how}`)}</p>`).join('') + `<h2>Tips</h2>${list(posts.filter((p) => p.category === 'games').map((p) => link(`/blog/${p.slug}`, p.title)))}`,
+  },
+  '/blog': { title: `Blog: world news, tech and trending stories · ${NAME}`, h1: 'Blog', description: 'The latest world news, technology, gaming and trending stories, explained in plain words with sources named. New posts every week.', body: () => list(posts.filter(isBlogPost).map((p) => `${link(`/blog/${p.slug}`, p.title)}: ${esc(p.excerpt)}`)) },
   '/about': {
     title: `About · ${NAME}`,
     h1: 'About OshAds',
@@ -52,7 +81,7 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
         'Every app is tested by our team for quality, privacy practices and honest marketing before it appears on OshAds.',
         'Every link opens the lender’s own website, App Store or Google Play listing. We never host app files or ask for credentials.',
         'Personalisation runs on your device. No account, no cross-site tracking, no selling of personal data.',
-      ].map(esc))}<h2>For app makers</h2><p>${esc('Launch install, engagement and reactivation campaigns on CPI, CPA or CPC models with fraud filtering built in. Users arrive looking for apps, not interrupted by them, with live reporting on impressions, clicks, installs and conversion by campaign, country and device, and postbacks to AppsFlyer, Adjust, Branch, Singular and more.')}</p><p>${link('/explore', 'Explore apps')} · ${link('/blog', 'Read our guides')}</p>`,
+      ].map(esc))}<h2>For app makers</h2><p>${esc('Launch install, engagement and reactivation campaigns on CPA or CPC models with fraud filtering built in. Users arrive looking for apps, not interrupted by them, with live reporting on impressions, clicks, installs and conversion by campaign, country and device, and postbacks to AppsFlyer, Adjust, Branch, Singular and more.')}</p><p>${link('/explore', 'Explore apps')} · ${link('/blog', 'Read our blog')}</p>`,
   },
   '/brands': {
     title: `Grow your app with OshAds · ${NAME}`,
@@ -60,7 +89,7 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
     description: 'OshAds puts your app in front of people comparing apps. Install, engagement and reactivation campaigns priced per install, action, click or impression.',
     body: () =>
       `<h2>What we do for your app</h2>${list([
-        'Install campaigns, priced per confirmed install (CPI) or per action (CPA).',
+        'Install campaigns, priced per confirmed install or action (CPA).',
         'Engagement and reactivation campaigns for users who stopped using your app.',
         'Clicks and reach on CPC or CPM.',
         'Live reporting by country and device, with postbacks to AppsFlyer, Adjust, Branch and Singular.',
@@ -95,7 +124,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       title: `${NAME} — Discover apps worth installing`,
       h1: 'Discover apps worth installing',
       description: DEFAULT_DESC,
-      body: `<p>${esc(DEFAULT_DESC)}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Guides</h2>${list(posts.map((p) => link(`/blog/${p.slug}`, p.title)))}`,
+      body: `<p>${esc(DEFAULT_DESC)}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(posts.filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
       jsonLd: [
         { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/favicon.svg`, slogan: 'Driven by results' },
         { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
@@ -105,10 +134,23 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
   if (path.startsWith('/dashboard')) return { ...STATIC['/login'], ...base, title: `Dashboard · ${NAME}`, h1: 'Dashboard', noindex: true }
   if (STATIC[path]) {
     const { body, ...rest } = STATIC[path]
-    return { ...base, ...rest, body: `<p>${esc(rest.description)}</p>${body?.(live) ?? ''}` }
+    const jsonLd = path === '/games' ? [{ '@context': 'https://schema.org', '@type': 'ItemList', name: rest.h1, itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, item: videoGame(g) })) }] : []
+    return { ...base, ...rest, jsonLd, body: `<p>${esc(rest.description)}</p>${body?.(live) ?? ''}` }
   }
 
   const [, section, slug] = path.split('/')
+  if (section === 'games' && slug) {
+    const g = gameById(slug)
+    if (!g) return notFound
+    return {
+      ...base,
+      title: `${g.name}: play free online, no download · ${NAME}`,
+      h1: `${g.name}: play free online`,
+      description: clip(g.about),
+      body: `<p>${esc(g.about)}</p><h2>How to play</h2><p>${esc(g.how)}</p><h2>More free games</h2>${list(games.filter((x) => x.id !== g.id).map((x) => link(`/games/${x.id}`, x.name)))}`,
+      jsonLd: [videoGame(g), crumbs([['Home', '/'], ['Games', '/games'], [g.name, path]])],
+    }
+  }
   if (section === 'categories' && slug) {
     const cat = categoryBySlug[slug as keyof typeof categoryBySlug]
     if (!cat) return notFound
@@ -151,8 +193,9 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       description: clip(post.excerpt),
       body: `<p>${esc(post.excerpt)}</p>${markdown(post.body)}`,
       jsonLd: [
-        { '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.excerpt, datePublished: post.date, dateModified: post.date, author: { '@type': 'Organization', name: NAME, url: SITE }, publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: `${SITE}/favicon.svg` } }, mainEntityOfPage: SITE + path },
-        crumbs([['Home', '/'], ['Guides', '/blog'], [post.title, path]]),
+        { '@context': 'https://schema.org', '@type': isBlogPost(post) ? 'NewsArticle' : 'Article', headline: post.title, description: post.excerpt, datePublished: post.date, dateModified: post.date, author: { '@type': 'Organization', name: NAME, url: SITE }, publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: `${SITE}/favicon.svg` } }, mainEntityOfPage: SITE + path },
+        crumbs([['Home', '/'], ['Blog', '/blog'], [post.title, path]]),
+        ...faq(post.body),
       ],
     }
   }
@@ -197,8 +240,11 @@ export function llmsTxt(apps: MobileApp[]) {
     '## Categories',
     ...categories.map((c) => `- [${c.name}](${SITE}/categories/${c.slug}): ${c.description}`),
     '',
-    '## Guides',
-    ...posts.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.excerpt}`),
+    '## Free browser games',
+    ...games.map((g) => `- [${g.name}](${SITE}/games/${g.id}): ${g.about}`),
+    '',
+    '## Blog',
+    ...posts.filter(isBlogPost).map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.excerpt}`),
     '',
     '## Apps',
     ...live.map((a) => `- [${a.name}](${SITE}/app/${a.slug}): ${a.tagline}`),
@@ -209,10 +255,11 @@ export function llmsTxt(apps: MobileApp[]) {
 /** sitemap.xml from the live catalogue, so apps added in the dashboard reach search engines without a rebuild. */
 export function sitemapXml(apps: MobileApp[], today = new Date().toISOString().slice(0, 10)) {
   const urls = [
-    ...['/', '/brands', '/explore', '/trending', '/categories', '/blog', '/about', '/rewards'].map((p) => [p, today]),
+    ...['/', '/games', '/brands', '/explore', '/trending', '/categories', '/blog', '/about', '/rewards'].map((p) => [p, today]),
     ...categories.map((c) => [`/categories/${c.slug}`, today]),
+    ...games.map((g) => [`/games/${g.id}`, today]),
     ...posts.map((p) => [`/blog/${p.slug}`, p.date]),
     ...apps.filter((a) => a.status === 'live').map((a) => [`/app/${a.slug}`, a.updatedAt.slice(0, 10)]),
   ]
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([loc, mod]) => `  <url><loc>${esc(SITE + loc)}</loc><lastmod>${mod}</lastmod></url>`).join('\n')}\n</urlset>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="x2">\n${urls.map(([loc, mod]) => `  <url><loc>${esc(SITE + loc)}</loc><lastmod>${mod}</lastmod></url>`).join('\n')}\n</urlset>\n`
 }

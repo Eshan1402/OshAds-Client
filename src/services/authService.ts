@@ -1,5 +1,5 @@
 import { rolePermissions } from '@/data/users'
-import type { Permission, Session } from '@/types'
+import type { Permission, Session, User } from '@/types'
 import { ApiError, request } from './api'
 
 // Only who is signed in, for the first render. The real credential is an httpOnly cookie the server checks.
@@ -36,6 +36,33 @@ export const authService = {
       /* session still lives in memory */
     }
     return session
+  },
+
+  /** Saves a staff account's name, title or email on the server and returns the stored account. */
+  async updateUser(id: string, patch: Pick<User, 'name' | 'email'> & { title?: string }): Promise<User> {
+    const res = await fetch(`/api/users/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }).catch(() => {
+      throw new ApiError('Can’t reach the server. Check your connection and try again.', 0)
+    })
+    const body = (await res.json().catch(() => null)) as (User & { error?: string }) | null
+    if (!res.ok || !body) throw new ApiError(body?.error ?? 'Couldn’t save. Try again.', res.status)
+    return body
+  },
+
+  async listUsers(): Promise<User[]> {
+    const res = await fetch('/api/users')
+    if (!res.ok) throw new ApiError('Couldn’t load the team.', res.status)
+    return res.json()
+  },
+
+  /** Keeps the signed-in copy in step after the user edits their own account. */
+  remember(session: Session) {
+    for (const store of [localStorage, sessionStorage]) {
+      try {
+        if (store.getItem(KEY)) store.setItem(KEY, JSON.stringify(session))
+      } catch {
+        /* the in-memory session is still updated */
+      }
+    }
   },
 
   async requestPasswordReset(email: string) {

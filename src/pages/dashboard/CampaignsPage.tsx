@@ -14,8 +14,8 @@ import { PageHeader } from '@/components/layout/DashboardLayout'
 import { PageTransition } from '@/components/layout/PageTransition'
 
 const tabs: Array<{ value: CampaignStatus | 'all'; label: string }> = [
+  { value: 'active', label: 'Live' },
   { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
   { value: 'scheduled', label: 'Scheduled' },
   { value: 'paused', label: 'Paused' },
   { value: 'completed', label: 'Completed' },
@@ -27,7 +27,7 @@ export default function CampaignsPage() {
   useDocumentTitle('Campaigns')
   const { can } = useAuth()
   const [params, setParams] = useSearchParams()
-  const status = (params.get('status') as CampaignStatus | null) ?? 'all'
+  const status = (params.get('status') as CampaignStatus | 'all' | null) ?? 'active' // opens on live campaigns
   const { data } = useQuery('campaigns:list:summary', () => campaignsService.list({ includeArchived: true }))
   const count = (s: CampaignStatus | 'all') => data?.filter((c) => (s === 'all' ? c.status !== 'archived' : c.status === s)).length
   const live = data?.filter((c) => c.status === 'active') ?? []
@@ -59,7 +59,7 @@ export default function CampaignsPage() {
           className="px-3"
           tabs={tabs.map((t) => ({ ...t, count: count(t.value) }))}
           value={status}
-          onChange={(v) => setParams(v === 'all' ? {} : { status: v })}
+          onChange={(v) => setParams(v === 'active' ? {} : { status: v })}
         />
         <CampaignTable key={`${status}:${params.get('q') ?? ''}`} status={status} showStatusFilter={false} initialQuery={params.get('q') ?? undefined} />
       </Card>

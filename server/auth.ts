@@ -109,3 +109,19 @@ export function sessionCookie(token: string, opts: { expiresAt?: number; clear?:
   if ((process.env.SITE_URL ?? '').startsWith('https://')) parts.push('Secure')
   return parts.join('; ')
 }
+
+/** Every staff account, for the Team list. */
+export function listUsers() {
+  return (sql.prepare('SELECT data FROM users ORDER BY rowid').all() as Array<{ data: string }>).map((r) => JSON.parse(r.data) as User)
+}
+
+/** Renames an account or changes its sign-in email. Returns null for an unknown id, 'taken' when the email belongs to someone else. */
+export function updateUser(id: string, patch: { name?: string; title?: string; email?: string }) {
+  const row = sql.prepare('SELECT data FROM users WHERE id = ?').get(id) as { data: string } | undefined
+  if (!row) return null
+  const user: User = { ...(JSON.parse(row.data) as User), ...patch }
+  const other = sql.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(user.email, id)
+  if (other) return 'taken' as const
+  sql.prepare('UPDATE users SET email = ?, data = ? WHERE id = ?').run(user.email, JSON.stringify(user), id)
+  return user
+}

@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  AppWindow, BarChart3, Building2, ChevronDown, ChevronsLeft, FileBarChart, LayoutDashboard, LogOut, Megaphone, Radio, Settings, X, Gift } from 'lucide-react'
+import { AppWindow, BarChart3, Building2, ChevronDown, ChevronsLeft, FileBarChart, Gift, LayoutDashboard, LogOut, Megaphone, Radio, Settings, Sheet, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -33,8 +32,8 @@ const nav: NavItem[] = [
   {
     label: 'Campaigns', icon: <Megaphone />, match: '/dashboard/campaigns',
     children: [
-      { to: '/dashboard/campaigns', label: 'All campaigns' },
-      { to: '/dashboard/campaigns?status=active', label: 'Active' },
+      { to: '/dashboard/campaigns', label: 'Live campaigns' },
+      { to: '/dashboard/campaigns?status=all', label: 'All campaigns' },
       { to: '/dashboard/campaigns?status=scheduled', label: 'Scheduled' },
       { to: '/dashboard/campaigns?status=completed', label: 'Completed' },
     ],
@@ -42,7 +41,7 @@ const nav: NavItem[] = [
   {
     label: 'Applications', icon: <AppWindow />, match: '/dashboard/apps',
     children: [
-      { to: '/dashboard/apps', label: 'All apps' },
+      { to: '/dashboard/apps', label: 'Live apps' },
       { to: '/dashboard/apps/new', label: 'Add application', permission: 'apps:write' },
     ],
   },
@@ -71,6 +70,7 @@ const nav: NavItem[] = [
       { to: '/dashboard/traffic?view=organic', label: 'Organic traffic' },
     ],
   },
+  { label: 'Master sheet', icon: <Sheet />, to: '/dashboard/sheet' },
   { label: 'Rewards', icon: <Gift />, to: '/dashboard/rewards' },
   { label: 'Reports', icon: <FileBarChart />, to: '/dashboard/reports', permission: 'reports:export' },
   { label: 'Settings', icon: <Settings />, to: '/dashboard/settings' },

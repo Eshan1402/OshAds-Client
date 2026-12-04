@@ -3,28 +3,28 @@ import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
 import { Hero } from './home/Hero'
 import { GamesSection } from './home/Games'
-import { PerksSection } from './home/Perks'
 import { RecentlyViewed } from './home/RecentlyViewed'
-import { BrandsBand, CategoriesSection, ExploreSection, GuidesSection } from './home/Sections'
+import { BrandsFinale, LiveIndex, RewardsScene, StepsStack } from './home/Scenes'
+import { Why } from './home/Why'
 
 /**
- * The users' homepage: what people came for, in order. Search and live apps, then browsing, games,
- * rewards and guides. Brands get their own page (/brands); a small band at the end points there.
+ * The users' homepage as a run of scenes: the hero dial, the games arcade, why OshAds, the live apps as a focus
+ * index, how it works in three cards, rewards,
+ * then the hand-off to brands. Only apps with a running campaign are listed; app scenes appear once there are apps.
  */
 export default function HomePage() {
   useDocumentTitle('Discover apps worth installing')
-  // Only apps with a running campaign are listed; app sections appear once there are apps to fill them.
   const n = useQuery('apps:list:all', () => appsService.list()).data?.length ?? 0
   return (
     <>
       <Hero />
-      <RecentlyViewed />
-      {n >= 1 && <ExploreSection />}
-      {n >= 2 && <CategoriesSection />}
       <GamesSection />
-      <PerksSection />
-      <GuidesSection />
-      <BrandsBand />
+      <RecentlyViewed />
+      <Why />
+      {n >= 1 && <LiveIndex />}
+      <StepsStack />
+      <RewardsScene />
+      <BrandsFinale />
     </>
   )
 }

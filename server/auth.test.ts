@@ -37,3 +37,16 @@ test('login attempts are throttled per IP', () => {
   assert.equal(auth.throttled('203.0.113.9'), true)
   assert.equal(auth.throttled('203.0.113.10'), false)
 })
+
+test('renaming an account or changing its email is stored, and the new email signs in', () => {
+  auth.seedUsers()
+  const [me] = auth.listUsers()
+  const saved = auth.updateUser(me.id, { name: 'Shobhit', email: 'shobhit@oshads.com' })
+  assert.ok(saved && saved !== 'taken')
+  assert.equal(auth.listUsers().find((u) => u.id === me.id)?.name, 'Shobhit') // read back from the database
+  assert.ok(auth.login('shobhit@oshads.com', 'correct-horse-battery', false))
+  assert.equal(auth.login(me.email, 'correct-horse-battery', false), null) // old email no longer works
+  const other = auth.staffUser('second@oshads.com', 'Second')
+  assert.equal(auth.updateUser(other.id, { email: 'SHOBHIT@oshads.com' }), 'taken')
+  assert.equal(auth.updateUser('u_missing', { name: 'x' }), null)
+})

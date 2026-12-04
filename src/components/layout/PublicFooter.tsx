@@ -1,35 +1,41 @@
 import { Link } from 'react-router-dom'
+import { SilkLines } from '@/components/motion/SilkLines'
 import { openCookieSettings } from './CookieConsent'
 import { Container, Cta } from '@/components/site/Site'
 
 const COLUMNS: Array<[string, Array<[string, string]>]> = [
-  ['For users', [['/explore', 'Explore apps'], ['/categories', 'Categories'], ['/rewards', 'Rewards'], ['/blog', 'Guides']]],
+  ['For users', [['/explore', 'Explore apps'], ['/categories', 'Categories'], ['/games', 'Free games'], ['/rewards', 'Rewards'], ['/blog', 'Blog']]],
   ['For brands', [['/brands', 'Grow your app'], ['/brands#services', 'Services'], ['/brands#how', 'How it works'], ['/brands#contact', 'Contact us']]],
   ['Company', [['/about', 'About OshAds'], ['/about#trust', 'How we review apps'], ['/login', 'Manager login']]],
 ]
 
-/** The ink footer that closes every public page. */
+/** Closes every public page: a dark band with rounded shoulders over slowly rippling threads, a last invitation, then the links. */
 export function PublicFooter() {
   return (
-    <footer className="relative isolate overflow-hidden bg-night text-white">
-      <div className="pointer-events-none absolute -left-40 -top-56 -z-10 size-[560px] rounded-full bg-[radial-gradient(circle,rgb(27_63_208/0.35),transparent_65%)]" aria-hidden />
-      <Container className="py-16 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+    <footer className="ink relative isolate overflow-hidden rounded-t-[40px] sm:rounded-t-[56px]">
+      <SilkLines className="pointer-events-none absolute inset-0 -z-10 size-full" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_50%_100%,rgb(111_143_255/0.16),transparent_70%)]" aria-hidden />
+      <Container className="pt-20 sm:pt-28">
+        <div className="mb-20 flex flex-col gap-8 border-b border-line pb-16 md:flex-row md:items-end md:justify-between sm:mb-24">
+          <p className="serif max-w-3xl text-[clamp(2rem,3.6vw,3.2rem)] text-fg">Find the app. <em className="italic text-accent-text">Skip the guesswork.</em></p>
+          <Cta to="/explore" variant="light" size="lg" className="shrink-0">Explore apps</Cta>
+        </div>
+        <div className="grid gap-14 lg:grid-cols-[1.3fr_2fr]">
           <div>
             <img src="/brand/oshads-logo-dark.png" alt="OshAds, driven by results" className="h-11 w-auto" />
-            <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-white/65">
+            <p className="mt-7 max-w-sm text-[15px] leading-relaxed text-muted">
               We help people find apps worth installing, and help app brands reach the people looking for them.
             </p>
-            <Cta to="/brands" variant="outline-light" className="mt-8">Grow your app</Cta>
+            <Cta to="/brands" variant="outline" className="mt-9">For app brands</Cta>
           </div>
           <div className="grid gap-10 sm:grid-cols-3">
             {COLUMNS.map(([title, links]) => (
               <div key={title}>
-                <h3 className="text-sm font-semibold text-white">{title}</h3>
-                <ul className="mt-5 space-y-3">
+                <h3 className="kicker-muted">{title}</h3>
+                <ul className="mt-6 space-y-3">
                   {links.map(([to, label]) => (
                     <li key={to}>
-                      <Link to={to} className="inline-flex min-h-10 items-center text-sm text-white/60 transition-colors hover:text-white sm:min-h-0">{label}</Link>
+                      <Link to={to} className="inline-flex min-h-10 items-center text-[15px] text-fg/75 transition-colors duration-500 hover:text-accent sm:min-h-0">{label}</Link>
                     </li>
                   ))}
                 </ul>
@@ -37,19 +43,26 @@ export function PublicFooter() {
             ))}
           </div>
         </div>
-        <p className="mt-14 max-w-2xl text-xs leading-relaxed text-white/45">
-          Some listings are paid campaigns. Every app is checked before it is listed, and ratings shown come from the public app stores.
-        </p>
-        <div className="mt-6 flex flex-col gap-3 border-t border-night-line pt-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Oshads Media LLC, 16192 Coastal Highway, Lewes, Delaware 19958, USA</p>
-          <p className="flex flex-wrap gap-x-5">
-            <Link to="/about#privacy" className="inline-flex min-h-10 items-center hover:text-white sm:min-h-0">Privacy</Link>
-            <Link to="/about#terms" className="inline-flex min-h-10 items-center hover:text-white sm:min-h-0">Terms</Link>
-            <button type="button" onClick={openCookieSettings} className="inline-flex min-h-10 items-center hover:text-white sm:min-h-0">Cookie settings</button>
-            <Link to="/about#trust" className="inline-flex min-h-10 items-center hover:text-white sm:min-h-0">Advertising disclosure</Link>
-          </p>
-        </div>
       </Container>
+
+      <div className="mt-24 sm:mt-32" />
+
+      <div className="border-t border-line">
+        <Container className="pb-8 pt-6">
+          <p className="max-w-2xl text-xs leading-relaxed text-subtle">
+            Some listings are paid campaigns. Every app is checked before it is listed, and ratings shown come from the public app stores.
+          </p>
+          <div className="mt-5 flex flex-col gap-3 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} Oshads Media LLC, 16192 Coastal Highway, Lewes, Delaware 19958, USA</p>
+            <p className="flex flex-wrap gap-x-5">
+              <Link to="/about#privacy" className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Privacy</Link>
+              <Link to="/about#terms" className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Terms</Link>
+              <button type="button" onClick={openCookieSettings} className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Cookie settings</button>
+              <Link to="/about#trust" className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Advertising disclosure</Link>
+            </p>
+          </div>
+        </Container>
+      </div>
     </footer>
   )
 }

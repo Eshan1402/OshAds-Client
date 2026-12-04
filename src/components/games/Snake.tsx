@@ -2,10 +2,11 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { placeFood, stepSnake, type Dir } from '@/lib/games'
 import { cn } from '@/utils/cn'
-import { ARROWS, buzz, ScoreBar, useBest, useSwipe } from './shared'
+import { ARROWS, feedback, ScoreBar, useBest, useSwipe } from './shared'
 
 const SIZE = 16
-const TICK_MS = 95
+// The snake quickens as it grows, from a relaxed start to a fast finish.
+const tickFor = (score: number) => Math.max(62, 115 - score * 2.5)
 const OPPOSITE: Record<Dir, Dir> = { left: 'right', right: 'left', up: 'down', down: 'up' }
 const HEADING: Record<Dir, number> = { right: 0, down: 90, left: 180, up: 270 }
 const start = () => {
@@ -22,6 +23,7 @@ export default function Snake() {
   const board = useRef<HTMLDivElement>(null)
   const nextDir = useRef<Dir>('right') // latest key press; applied on the next tick so two quick presses can't reverse the snake
   const score = state.snake.length - 3
+  const tick = tickFor(score)
 
   useEffect(() => {
     if (!running) return
@@ -33,15 +35,14 @@ export default function Snake() {
         if (r.dead) {
           setRunning(false)
           setOver(true)
-          buzz(60)
           return s
         }
-        if (r.ate) buzz(15)
+        if (r.ate) feedback('good')
         return { snake: r.snake, dir, food: r.ate ? placeFood(r.snake, SIZE) : s.food }
       })
-    }, TICK_MS)
+    }, tick)
     return () => clearInterval(t)
-  }, [running])
+  }, [running, tick])
 
   useEffect(() => {
     if (over) record(score)
@@ -67,6 +68,7 @@ export default function Snake() {
       <ScoreBar
         items={[{ label: 'Score', value: score }, { label: 'Best', value: best ?? '—' }]}
         status={over ? `Game over · ${score}` : !running ? 'Paused' : undefined}
+        outcome={over ? 'lost' : undefined}
         onNew={restart}
       />
       <div className="relative mx-auto w-full max-w-[380px]">
@@ -102,7 +104,7 @@ export default function Snake() {
                 width: `${100 / SIZE}%`,
                 height: `${100 / SIZE}%`,
                 transform: `translate(${(cell % SIZE) * 100}%, ${Math.floor(cell / SIZE) * 100}%)`,
-                transition: `transform ${TICK_MS}ms linear`,
+                transition: `transform ${tick}ms linear`,
               }}
             >
               {i === 0 ? (

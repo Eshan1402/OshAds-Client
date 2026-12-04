@@ -408,7 +408,7 @@ export function PhoneFrame({ children, className }: { children: ReactNode; class
     >
       <div className="relative h-full w-full overflow-hidden rounded-[11.5%/5.3%] bg-black">
         {children}
-        <span className="absolute left-1/2 top-[1.6%] z-10 h-[3.4%] w-[30%] -translate-x-1/2 rounded-full bg-black" aria-hidden />
+        <span className="absolute left-1/2 top-[1.6%] z-10 h-[3.4%] w-[30%] -translate-x-1/2 rounded-full keep-round bg-black" aria-hidden />
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 import { ArrowLeft, FileX } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { postCategories, posts, readMinutes } from '@/data/posts'
+import { isBlogPost, postCategories, posts, readMinutes } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatDate } from '@/utils/format'
 import { EmptyState } from '@/components/ui/Feedback'
@@ -30,19 +30,22 @@ export default function BlogPostPage() {
   }
 
   const category = postCategories.find((c) => c.slug === post.category)!
-  const related = posts.filter((p) => p.category === post.category && p.slug !== post.slug).slice(0, 2)
+  // same category first; blog posts fall back to the newest other blog posts
+  const others = posts.filter((p) => p.slug !== post.slug && (isBlogPost(post) ? isBlogPost(p) : p.category === post.category))
+  const related = [...others].sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category) || b.date.localeCompare(a.date)).slice(0, 2)
+  const nameOf = (slug: string) => postCategories.find((c) => c.slug === slug)?.name
 
   return (
     <PageTransition>
       <article>
         <header className="border-b border-line bg-surface">
           <div className="container-page mx-auto max-w-3xl pb-14 pt-10 sm:pb-16 sm:pt-14">
-            <Link to="/blog" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted hover:text-fg"><ArrowLeft className="size-4" aria-hidden /> All guides</Link>
+            <Link to="/blog" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted hover:text-fg"><ArrowLeft className="size-4" aria-hidden /> Back to blog</Link>
             <p className="mt-8 text-[13px] font-semibold text-accent-text"><Link to={`/blog?category=${category.slug}`} className="hover:underline">{category.name}</Link></p>
             <h1 className="mt-4 text-[36px] font-semibold leading-[1.08] tracking-[-0.04em] text-fg sm:text-[50px]">{post.title}</h1>
             <p className="mt-6 text-xl leading-relaxed text-muted">{post.excerpt}</p>
             <p className="mt-8 flex items-center gap-3 text-sm text-subtle">
-              <span className="grid size-9 place-items-center rounded-full bg-night text-xs font-semibold text-white" aria-hidden>OA</span>
+              <span className="grid size-9 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-fg" aria-hidden>OA</span>
               <span>OshAds team · {formatDate(post.date)} · {readMinutes(post)} min read</span>
             </p>
           </div>
@@ -59,7 +62,7 @@ export default function BlogPostPage() {
               {related.map((p) => (
                 <Link key={p.slug} to={`/blog/${p.slug}`} className="group block">
                   <Panel inner="p-7">
-                    <p className="text-[13px] font-semibold text-accent-text">{category.name}</p>
+                    <p className="text-[13px] font-semibold text-accent-text">{nameOf(p.category)}</p>
                     <h3 className="mt-3 text-xl font-semibold leading-snug tracking-[-0.02em] text-fg group-hover:text-accent-text">{p.title}</h3>
                     <p className="mt-3 line-clamp-2 text-sm text-muted">{p.excerpt}</p>
                   </Panel>

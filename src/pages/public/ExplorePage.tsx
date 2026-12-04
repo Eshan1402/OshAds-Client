@@ -175,7 +175,7 @@ function CategoryChip({ active, onClick, label, icon, colors }: { active: boolea
       aria-pressed={active}
       className={cn(
         'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-all sm:h-9',
-        active ? 'border-fg bg-fg text-white' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg',
+        active ? 'border-fg bg-fg text-bg' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg',
       )}
     >
       {icon && colors && (

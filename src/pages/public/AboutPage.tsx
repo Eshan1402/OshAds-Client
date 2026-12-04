@@ -15,11 +15,11 @@ export default function AboutPage() {
     <PageTransition>
       <InkHero labelledBy="about-title">
         <Container className="pb-24 pt-16 sm:pb-28 sm:pt-24">
-          <p className="text-[13px] font-semibold text-[#9db4ff]">About OshAds</p>
+          <p className="text-[13px] font-semibold text-accent">About OshAds</p>
           <h1 id="about-title" className="mt-5 max-w-[16ch] text-[44px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[64px]">
             Creativity that converts. <Accent invert>Driven by results.</Accent>
           </h1>
-          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-white/70">
+          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted">
             OshAds is a full-service advertising and digital growth partner, trusted by 300+ businesses over 15+ years. This is our first-party app discovery platform: where people find apps worth installing, and where good apps reach the people who will actually use them.
           </p>
         </Container>
@@ -50,7 +50,7 @@ export default function AboutPage() {
             <h2 id="adv-title" className="mt-4 text-[30px] font-semibold leading-[1.12] tracking-[-0.035em] text-fg sm:text-[40px]">
               Grow with traffic <Accent>you can trust.</Accent>
             </h2>
-            <p className="mt-4 max-w-[52ch] text-muted">Install, engagement and reactivation campaigns on CPI, CPA or CPC, with fraud filtering, live reporting and postbacks to your attribution partner.</p>
+            <p className="mt-4 max-w-[52ch] text-muted">Install, engagement and reactivation campaigns on CPA or CPC, with fraud filtering, live reporting and postbacks to your attribution partner.</p>
           </div>
           <div className="lg:justify-self-end">
             <Cta to="/brands" size="lg">See what we do</Cta>
