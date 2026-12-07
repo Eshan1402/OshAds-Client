@@ -8,6 +8,8 @@ import { isBlogPost, posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
 import { gameById, games, type GameInfo } from '../src/data/games'
 import { COST_UNVERIFIED } from '../src/data/apps'
+import { footerColumns, legalLinks } from '../src/data/footer'
+import { ADDRESS, COMPANY, legalPages, published } from '../src/data/legal'
 import type { MobileApp } from '../src/types'
 
 const SITE = (process.env.SITE_URL ?? 'https://click.oshads.com').replace(/\/$/, '')
@@ -41,16 +43,25 @@ const crumbs = (trail: Array<[string, string]>) => ({
   '@type': 'BreadcrumbList',
   itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
 })
-/** Escaped text with the blog's internal `[text](/path)` links turned into real links crawlers can follow. */
-const inline = (s: string) => esc(s).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
-/** The blog's light markdown (## headings, blank-line paragraphs, - lists) as safe HTML. */
+/** Escaped text with `[text](/path)` and `[text](https://…)` as real links crawlers can follow, and `**bold**`. */
+const inline = (s: string) =>
+  esc(s)
+    .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]*)\)/g, '<a href="$2" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+const LIST_ITEM = /^(- |\d+\. )/
+/** The site's light markdown (## headings, blank-line paragraphs, - and 1. lists) as safe HTML, as src/components/content/Markdown.tsx shows it. */
 const markdown = (md: string) =>
   md
     .trim()
     .split(/\n\s*\n/)
     .map((block) => {
       if (block.startsWith('## ')) return `<h2>${esc(block.slice(3))}</h2>`
-      if (/^- /m.test(block) && block.split('\n').every((l) => l.startsWith('- '))) return list(block.split('\n').map((l) => inline(l.slice(2))))
+      const lines = block.split('\n')
+      if (lines.every((l) => LIST_ITEM.test(l))) {
+        const items = lines.map((l) => `<li>${inline(l.replace(LIST_ITEM, ''))}</li>`).join('')
+        return block.startsWith('- ') ? `<ul>${items}</ul>` : `<ol>${items}</ol>`
+      }
       return `<p>${inline(block.replace(/\n/g, ' '))}</p>`
     })
     .join('')
@@ -79,10 +90,10 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
     description: 'OshAds helps people discover apps worth installing and helps good apps find the people who will love them. Driven by results.',
     body: () =>
       `<h2>For people looking for apps</h2>${list([
-        'Every app is tested by our team for quality, privacy practices and honest marketing before it appears on OshAds.',
+        'A person checks every app against our 4 checks (quality and stability, privacy practices, honest marketing, official store link) before it is listed.',
         'Every link opens the lender’s own website, App Store or Google Play listing. We never host app files or ask for credentials.',
         'Personalisation runs on your device. No account, no cross-site tracking, no selling of personal data.',
-      ].map(esc))}<h2>For app makers</h2><p>${esc('Launch install, engagement and reactivation campaigns on CPA or CPC models with fraud filtering built in. Users arrive looking for apps, not interrupted by them, with live reporting on impressions, clicks, installs and conversion by campaign, country and device, and postbacks to AppsFlyer, Adjust, Branch, Singular and more.')}</p><p>${link('/explore', 'Explore apps')} · ${link('/blog', 'Read our blog')}</p>`,
+      ].map(esc))}<h2>For app makers</h2><p>${esc('Launch install, engagement and reactivation campaigns on CPA or CPC models with fraud filtering built in. Users arrive looking for apps, not interrupted by them, with live reporting on impressions, clicks, installs and conversion by campaign, country and device, and postbacks to AppsFlyer, Adjust, Branch, Singular and more.')}</p><h2>Who runs OshAds</h2><p>${esc(`OshAds is run by ${COMPANY}, ${ADDRESS}.`)}</p><p>How we make money: ${link('/disclosure', 'disclosure')}.</p><p>Your data: ${link('/privacy', 'privacy policy')} · ${link('/terms', 'terms')} · ${link('/contact', 'contact')}.</p><p>${link('/explore', 'Explore apps')} · ${link('/blog', 'Read our blog')}</p>`,
   },
   '/brands': {
     title: `Grow your app with OshAds · ${NAME}`,
@@ -132,6 +143,8 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       ],
     }
   }
+  const legal = legalPages[path]
+  if (legal) return { ...base, title: legal.title, h1: legal.h1, description: legal.description, body: `<p>${esc(legal.description)}</p>${markdown(published(legal.body))}` }
   if (path.startsWith('/dashboard')) return { ...STATIC['/login'], ...base, title: `Dashboard · ${NAME}`, h1: 'Dashboard', noindex: true }
   if (STATIC[path]) {
     const { body, ...rest } = STATIC[path]
@@ -204,6 +217,9 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
   return notFound
 }
 
+/** The site footer's links, so every server-rendered page links to the legal and trust pages. */
+const FOOTER = `<footer class="crawl-copy">${footerColumns.map(([title, links]) => `<h2>${esc(title)}</h2>${list(links.map(([to, label]) => link(to, label)))}`).join('')}${list(legalLinks.map(([to, label]) => link(to, label)))}<p>${esc(`© ${COMPANY}, ${ADDRESS}`)}</p></footer>`
+
 /** Fills the built index.html for one page. JSON-LD escapes "<" so a name containing "</script>" can't break out. */
 export function renderPage(indexHtml: string, page: Page) {
   const url = SITE + page.path
@@ -228,7 +244,7 @@ export function renderPage(indexHtml: string, page: Page) {
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(page.description)}" />`)
     .replace('</head>', `    ${head.join('\n    ')}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root"><main class="crawl-copy"><h1>${esc(page.h1)}</h1>${page.body}</main></div>`)
+    .replace('<div id="root"></div>', `<div id="root"><main class="crawl-copy"><h1>${esc(page.h1)}</h1>${page.body}</main>${FOOTER}</div>`)
 }
 
 /** /llms.txt: a plain map of the site for AI assistants (https://llmstxt.org). */

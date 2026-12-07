@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { apps } from '../src/data/apps'
 import { posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
+import { published } from '../src/data/legal'
 import { llmsTxt, pageFor, renderPage, sitemapXml } from './seo'
 
 const shell = '<html><head><title>x</title><meta name="description" content="x" /></head><body><div id="root"></div></body></html>'
@@ -96,4 +97,22 @@ test('games get their own indexable pages with VideoGame data, and news posts ar
   const html = renderPage(shell, pageFor(`/blog/${news.slug}`, apps))
   assert.match(html, /"@type":"NewsArticle"/)
   assert.match(html, /"@type":"FAQPage"[\s\S]*"@type":"Question"/)
+})
+
+test('legal pages are server-rendered with their text, no placeholder ever reaches the HTML, and every page links to them', () => {
+  for (const [path, h1] of [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Use'], ['/disclosure', 'How OshAds makes money'], ['/contact', 'Contact OshAds']]) {
+    const page = pageFor(path, apps)
+    assert.equal(page.status, 200, path)
+    const html = renderPage(shell, page)
+    assert.ok(html.includes(`<h1>${h1}</h1>`), path)
+    assert.ok(!html.includes('{{'), `${path} shows a placeholder`)
+    assert.ok(html.length > 1500, `${path} has body text`)
+  }
+  const home = renderPage(shell, pageFor('/', apps))
+  for (const href of ['/privacy', '/terms', '/disclosure', '/contact']) assert.ok(home.includes(`href="${href}"`), href)
+})
+
+test('published() hides unconfirmed blocks and the headings they leave empty', () => {
+  assert.equal(published('## A\n\nKeep.\n\n## B\n\n{{TO CONFIRM: x}}\n\n- one\n- two {{TO CONFIRM}}\n\n## C\n\n{{TO CONFIRM}}'), '## A\n\nKeep.\n\n## B\n\n- one')
+  assert.equal(published('## A\n\n{{x}}\n\n## B\n\nKeep.'), '## B\n\nKeep.')
 })

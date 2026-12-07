@@ -1,10 +1,12 @@
 import { BadgeCheck, Fingerprint, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ADDRESS, COMPANY } from '@/data/legal'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { PageTransition, Reveal } from '@/components/layout/PageTransition'
 import { Accent, Container, Cta, Heading, InkHero, Panel, Section } from '@/components/site/Site'
 
 const pillars = [
-  { icon: BadgeCheck, title: 'Reviewed, not just listed', body: 'Every app is tested by our team for quality, privacy practices and honest marketing before it appears on OshAds.' },
+  { icon: BadgeCheck, title: 'Reviewed, not just listed', body: 'A person checks every app against our 4 checks (quality and stability, privacy practices, honest marketing, official store link) before it is listed.' },
   { icon: ShieldCheck, title: 'Official sources only', body: 'Every link opens the lender’s own website, App Store or Google Play listing. We never host app files or ask for credentials.' },
   { icon: Fingerprint, title: 'Privacy-first discovery', body: 'Personalisation runs on your device. No account, no cross-site tracking, no selling of personal data.' },
 ]
@@ -38,9 +40,6 @@ export default function AboutPage() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-10 max-w-3xl rounded-2xl bg-surface-2 p-5 text-sm leading-relaxed text-muted">
-          <span className="font-semibold text-fg">Advertising disclosure.</span> Apps labelled Sponsored are paid campaigns. Payment never affects ratings, which come directly from the public app stores.
-        </p>
       </Section>
 
       <Section id="advertisers" labelledBy="adv-title">
@@ -58,27 +57,17 @@ export default function AboutPage() {
         </Panel>
       </Section>
 
-      <section id="privacy" className="scroll-mt-20 border-t border-line bg-surface" aria-labelledby="privacy-title">
+      <section id="privacy" className="scroll-mt-20 border-t border-line bg-surface" aria-labelledby="company-title">
         <div className="container-page mx-auto max-w-3xl py-20 sm:py-24">
-          <h2 id="privacy-title" className="text-[30px] font-semibold tracking-[-0.03em] text-fg">Privacy and terms</h2>
-          <div className="mt-8 space-y-7 text-[16px] leading-[1.8] text-muted">
-            <div>
-              <h3 className="font-semibold text-fg">What we count</h3>
-              <p className="mt-1.5">Pages you open, app cards you see, apps you open, Download and website clicks, searches, category filters, games you start, how long a page is open and how far you scroll. This tells our clients how their apps perform.</p>
-            </div>
-            <div>
-              <h3 className="font-semibold text-fg">Without cookies (default)</h3>
-              <p className="mt-1.5">You get an anonymous code that changes every day, so we can count visits but can’t recognise you tomorrow. We don’t store your IP address. Browsers that send Do Not Track or Global Privacy Control are not counted.</p>
-            </div>
-            <div>
-              <h3 className="font-semibold text-fg">If you accept cookies</h3>
-              <p className="mt-1.5">We set one first-party cookie, <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-sm text-fg">osh_vid</code>, for a year, so we can tell when you come back. It holds a random code, nothing about you, and isn’t shared with anyone. Change your mind any time under Cookie settings at the bottom of the page.</p>
-            </div>
-            <div>
-              <h3 className="font-semibold text-fg">Kept in your browser</h3>
-              <p className="mt-1.5">Your interests, recent searches, game scores and Osh coin wallet ID. Clearing your browser data removes them.</p>
-            </div>
-            <p id="terms" className="scroll-mt-24 border-t border-line pt-7">Use of OshAds is subject to our standard terms of service.</p>
+          <h2 id="company-title" className="text-[30px] font-semibold tracking-[-0.03em] text-fg">Who runs OshAds</h2>
+          <div id="terms" className="mt-8 scroll-mt-24 space-y-4 text-[16px] leading-[1.8] text-muted">
+            <p>OshAds is run by {COMPANY}, {ADDRESS}.</p>
+            <p><span className="font-semibold text-fg">How we make money:</span> <Link to="/disclosure" className="font-medium text-accent-text underline underline-offset-2">disclosure</Link>.</p>
+            <p>
+              <span className="font-semibold text-fg">Your data:</span> <Link to="/privacy" className="font-medium text-accent-text underline underline-offset-2">privacy policy</Link> ·{' '}
+              <Link to="/terms" className="font-medium text-accent-text underline underline-offset-2">terms</Link> ·{' '}
+              <Link to="/contact" className="font-medium text-accent-text underline underline-offset-2">contact</Link>.
+            </p>
           </div>
         </div>
       </section>

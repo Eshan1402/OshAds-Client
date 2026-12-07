@@ -18,6 +18,7 @@ const BlogPage = lazy(() => import('@/pages/public/BlogPage'))
 const BlogPostPage = lazy(() => import('@/pages/public/BlogPostPage'))
 const GamesPage = lazy(() => import('@/pages/public/GamesPage'))
 const RewardsPage = lazy(() => import('@/pages/public/RewardsPage'))
+const LegalPage = lazy(() => import('@/pages/public/LegalPage'))
 const LoginPage = lazy(() => import('@/pages/public/LoginPage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
 
@@ -59,6 +60,7 @@ export const router = createBrowserRouter([
       { path: '/rewards', element: <RewardsPage /> },
       { path: '/games', element: <GamesPage /> },
       { path: '/games/:id', element: <GamesPage /> },
+      ...['/privacy', '/terms', '/disclosure', '/contact'].map((path) => ({ path, element: <LegalPage /> })),
       { path: '*', element: <NotFoundPage /> },
     ],
   },

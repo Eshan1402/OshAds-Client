@@ -2,12 +2,7 @@ import { Link } from 'react-router-dom'
 import { SilkLines } from '@/components/motion/SilkLines'
 import { openCookieSettings } from './CookieConsent'
 import { Container, Cta } from '@/components/site/Site'
-
-const COLUMNS: Array<[string, Array<[string, string]>]> = [
-  ['For users', [['/explore', 'Explore apps'], ['/categories', 'Categories'], ['/games', 'Free games'], ['/rewards', 'Rewards'], ['/blog', 'Blog']]],
-  ['For brands', [['/brands', 'Grow your app'], ['/brands#services', 'Services'], ['/brands#how', 'How it works'], ['/brands#contact', 'Contact us']]],
-  ['Company', [['/about', 'About OshAds'], ['/about#trust', 'How we review apps'], ['/login', 'Manager login']]],
-]
+import { footerColumns, legalLinks } from '@/data/footer'
 
 /** Closes every public page: a dark band with rounded shoulders over slowly rippling threads, a last invitation, then the links. */
 export function PublicFooter() {
@@ -29,7 +24,7 @@ export function PublicFooter() {
             <Cta to="/brands" variant="outline" className="mt-9">For app brands</Cta>
           </div>
           <div className="grid gap-10 sm:grid-cols-3">
-            {COLUMNS.map(([title, links]) => (
+            {footerColumns.map(([title, links]) => (
               <div key={title}>
                 <h3 className="kicker-muted">{title}</h3>
                 <ul className="mt-6 space-y-3">
@@ -55,10 +50,10 @@ export function PublicFooter() {
           <div className="mt-5 flex flex-col gap-3 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Oshads Media LLC, 16192 Coastal Highway, Lewes, Delaware 19958, USA</p>
             <p className="flex flex-wrap gap-x-5">
-              <Link to="/about#privacy" className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Privacy</Link>
-              <Link to="/about#terms" className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Terms</Link>
+              {legalLinks.map(([to, label]) => (
+                <Link key={to} to={to} className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">{label}</Link>
+              ))}
               <button type="button" onClick={openCookieSettings} className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Cookie settings</button>
-              <Link to="/about#trust" className="inline-flex min-h-10 items-center hover:text-fg sm:min-h-0">Advertising disclosure</Link>
             </p>
           </div>
         </Container>
