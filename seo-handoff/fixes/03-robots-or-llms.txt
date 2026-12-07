@@ -1,0 +1,7 @@
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /dashboard
+Disallow: /login
+
+Sitemap: https://click.oshads.com/sitemap.xml

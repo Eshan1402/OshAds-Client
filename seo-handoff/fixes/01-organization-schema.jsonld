@@ -1,0 +1,42 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://click.oshads.com/#organization",
+      "name": "OshAds",
+      "legalName": "Oshads Media LLC",
+      "url": "https://click.oshads.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://click.oshads.com/brand/oshads-logo.png",
+        "width": 398,
+        "height": 128
+      },
+      "slogan": "Driven by results",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "16192 Coastal Highway",
+        "addressLocality": "Lewes",
+        "addressRegion": "DE",
+        "postalCode": "19958",
+        "addressCountry": "US"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://click.oshads.com/#website",
+      "name": "OshAds",
+      "url": "https://click.oshads.com/",
+      "publisher": { "@id": "https://click.oshads.com/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://click.oshads.com/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+}
