@@ -1,6 +1,5 @@
 import { lazy, type ComponentType } from 'react'
 import type { RouteObject } from 'react-router-dom'
-import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { RouteError } from './RouteError'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -35,7 +34,8 @@ const LegalPage = page(() => import('@/pages/public/LegalPage'))
 const LoginPage = page(() => import('@/pages/public/LoginPage'))
 const NotFoundPage = page(() => import('@/pages/public/NotFoundPage'))
 
-// Dashboard
+// Dashboard (the layout too, so its sidebar, charts and data code stay out of the public pages' first download)
+const DashboardLayout = page<object>(() => import('@/components/layout/DashboardLayout').then((m) => ({ default: m.DashboardLayout })))
 const OverviewPage = page(() => import('@/pages/dashboard/OverviewPage'))
 const CampaignsPage = page(() => import('@/pages/dashboard/CampaignsPage'))
 const CampaignWizardPage = page(() => import('@/pages/dashboard/CampaignWizardPage'))

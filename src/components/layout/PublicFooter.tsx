@@ -17,7 +17,7 @@ export function PublicFooter() {
         </div>
         <div className="grid gap-14 lg:grid-cols-[1.3fr_2fr]">
           <div>
-            <img src="/brand/oshads-logo-dark.png" alt="OshAds, driven by results" className="h-11 w-auto" />
+            <img src="/brand/oshads-logo-dark.png" width={398} height={128} loading="lazy" alt="OshAds, driven by results" className="h-11 w-auto" />
             <p className="mt-7 max-w-sm text-[15px] leading-relaxed text-muted">
               We help people find apps worth installing, and help app brands reach the people looking for them.
             </p>

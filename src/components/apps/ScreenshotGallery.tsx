@@ -42,7 +42,7 @@ export function ScreenshotGallery({ app }: { app: MobileApp }) {
               <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/80">{feature.description}</p>
               <div className="mx-auto mt-4 w-[86%] translate-y-6 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-3">
                 <PhoneFrame>
-                  {images[i] ? <img src={images[i]} alt="" className="h-full w-full object-cover" /> : <AppScreen app={app} variant={i} />}
+                  {images[i] ? <img src={images[i]} alt="" width={390} height={844} loading="lazy" className="h-full w-full object-cover" /> : <AppScreen app={app} variant={i} />}
                 </PhoneFrame>
               </div>
             </button>
@@ -103,7 +103,7 @@ function Lightbox({ app, index, onClose, onIndex }: { app: MobileApp; index: num
             onClick={(e) => e.stopPropagation()}
           >
             <PhoneFrame>
-              {app.screenshotImages?.[index!] ? <img src={app.screenshotImages[index!]} alt={`Screenshot ${index! + 1}`} className="h-full w-full object-cover" /> : <AppScreen app={app} variant={index!} />}
+              {app.screenshotImages?.[index!] ? <img src={app.screenshotImages[index!]} width={390} height={844} alt={`Screenshot ${index! + 1}`} className="h-full w-full object-cover" /> : <AppScreen app={app} variant={index!} />}
             </PhoneFrame>
             <p className="mt-4 text-center text-sm font-medium text-white/80">
               {app.features[index! % app.features.length].title} · {index! + 1} / {count}

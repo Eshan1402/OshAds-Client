@@ -38,7 +38,7 @@ import { bundle, campaignStats, liveVisitors } from './analytics'
 import { appTrends, blogTrending, cleanSource, recordEvent, stats, visitOf } from './events'
 import * as rewards from './rewards'
 import { limiter } from './limit'
-import { llmsTxt, pageFor, REDIRECTS, renderPage, sitemapXml } from './seo'
+import { hostMedia, llmsTxt, pageFor, REDIRECTS, renderPage, sitemapXml } from './seo'
 
 const PORT = Number(process.env.PORT ?? 8788)
 const STATS_TOKEN = process.env.STATS_TOKEN ?? ''
@@ -168,13 +168,13 @@ function withTrending(apps: MobileApp[]) {
 }
 
 /** The public catalogue, rebuilt at most every 30 s and right after any save: building it scans recent traffic. */
-let catalogueCache: { at: number; apps: MobileApp[] } | null = null
+let catalogueCache: ({ at: number } & ReturnType<typeof hostMedia>) | null = null
 function catalogue() {
-  if (!catalogueCache || Date.now() - catalogueCache.at > 30_000) catalogueCache = { at: Date.now(), apps: withTrending(allDocs<MobileApp>('apps')) }
-  return catalogueCache.apps
+  if (!catalogueCache || Date.now() - catalogueCache.at > 30_000) catalogueCache = { at: Date.now(), ...hostMedia(withTrending(allDocs<MobileApp>('apps'))) }
+  return catalogueCache
 }
 /** What visitors see: live apps with a running campaign. Starting, pausing or ending a campaign adds or removes its app automatically. */
-const listed = () => catalogue().filter((a) => a.status === 'live' && a.promoted)
+const listed = () => catalogue().apps.filter((a) => a.status === 'live' && a.promoted)
 
 // Per-IP, per-minute caps on the public endpoints. Generous because mobile carriers put many people behind one IP.
 const LIMITS: Array<[RegExp, (ip: string) => boolean]> = [
@@ -523,6 +523,14 @@ createServer(async (req, res) => {
     if (url.pathname === '/sitemap.xml') {
       res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
       return res.end(sitemapXml(listed()))
+    }
+    if (url.pathname.startsWith('/media/')) {
+      // Only listed apps' images; ?v= changes whenever the image does, so browsers may keep them a year.
+      const id = decodeURIComponent(url.pathname.split('/')[2] ?? '')
+      const file = listed().some((a) => a.id === id) ? catalogue().files.get(url.pathname) : undefined
+      if (!file) return send(res, 404, { error: 'Not found' })
+      res.writeHead(200, { 'Content-Type': file.type, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' })
+      return res.end(file.body)
     }
     const moved = REDIRECTS[url.pathname.replace(/\/+$/, '')]
     if (moved) {

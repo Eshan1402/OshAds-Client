@@ -11,6 +11,7 @@ import { gameById, games, type GameInfo } from '../src/data/games'
 import { COST_UNVERIFIED, INSTALL_DISCLOSURE, REWARD_DISCLOSURE } from '../src/data/apps'
 import { footerColumns, legalLinks } from '../src/data/footer'
 import { ADDRESS, COMPANY, legalPages, published } from '../src/data/legal'
+import { createHash } from 'node:crypto'
 import type { MobileApp } from '../src/types'
 
 const SITE = (process.env.SITE_URL ?? 'https://click.oshads.com').replace(/\/$/, '')
@@ -18,6 +19,27 @@ const NAME = 'OshAds'
 const DEFAULT_DESC = 'OshAds is a free guide to mobile apps: plain-language listings, links to official stores only, and rewards for installing selected apps.'
 
 /** Permanent redirects for retired URLs (SEO audit T7). server/index.ts answers them with a 301. */
+/**
+ * Swaps uploaded images stored as data URLs for /media/<app id>/<name>.<ext>?v=<hash> links, so pages and the
+ * public catalogue stop carrying them inline. Returns the files for the server's /media route to send.
+ */
+export function hostMedia(apps: MobileApp[]) {
+  const files = new Map<string, { type: string; body: Buffer }>()
+  const host = (id: string, name: string, src: string | undefined) => {
+    const m = src && /^data:(image\/(png|jpeg|webp|gif|avif));base64,(.+)$/.exec(src)
+    if (!m) return src
+    const path = `/media/${encodeURIComponent(id)}/${name}.${m[2] === 'jpeg' ? 'jpg' : m[2]}`
+    files.set(path, { type: m[1], body: Buffer.from(m[3], 'base64') })
+    return `${path}?v=${createHash('sha1').update(m[3]).digest('hex').slice(0, 10)}`
+  }
+  const hosted = apps.map((a) => ({
+    ...a,
+    iconImage: host(a.id, 'icon', a.iconImage),
+    ...(a.screenshotImages && { screenshotImages: a.screenshotImages.map((src, i) => host(a.id, `screen-${i + 1}`, src)!) }),
+  }))
+  return { apps: hosted, files }
+}
+
 export const REDIRECTS: Record<string, string> = { '/app/chinmay-personal-loan-app': '/app/chinmay' }
 
 /** Proposed descriptions from seo-handoff/fixes/04-titles-and-descriptions.csv; cells marked TO CONFIRM are left out. */

@@ -180,7 +180,7 @@ export function BrandsFinale() {
           Put your app
           {logos.length > 0 && (
             <span className="mx-[0.2em] inline-flex h-[0.8em] items-center rounded-full bg-surface px-[0.12em] align-middle ring-1 ring-line" aria-hidden>
-              {logos.map((a, i) => <img key={a.id} src={a.iconImage} alt="" className={cn('size-[0.6em] rounded-[22%] bg-white object-cover ring-2 ring-surface', i > 0 && '-ml-[0.16em]')} />)}
+              {logos.map((a, i) => <img key={a.id} src={a.iconImage} alt="" width={64} height={64} className={cn('size-[0.6em] rounded-[22%] bg-white object-cover ring-2 ring-surface', i > 0 && '-ml-[0.16em]')} />)}
             </span>
           )}{' '}
           in front of people <em className="italic text-accent">already looking.</em>

@@ -24,8 +24,8 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
   if (compact) return <LogoMark className={cn('size-9', className)} title="OshAds" />
   return (
     <span className={cn('inline-flex h-10 shrink-0', className)}>
-      <img src="/brand/oshads-logo.png" alt="OshAds — Driven by results" className="h-full w-auto dark:hidden" />
-      <img src="/brand/oshads-logo-dark.png" alt="OshAds — Driven by results" className="hidden h-full w-auto dark:block" />
+      <img src="/brand/oshads-logo.png" width={398} height={128} fetchPriority="high" alt="OshAds — Driven by results" className="h-full w-auto dark:hidden" />
+      <img src="/brand/oshads-logo-dark.png" width={398} height={128} loading="lazy" alt="OshAds — Driven by results" className="hidden h-full w-auto dark:block" />
     </span>
   )
 }

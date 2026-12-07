@@ -35,6 +35,8 @@ async function renderOne(path: string, data: Catalogue) {
     <App>
       <StaticRouterProvider router={router} context={context} />
     </App>,
+    // Never split a finished page into a hidden chunk swapped in by script: crawlers and first paint need it inline.
+    { progressiveChunkSize: Number.MAX_SAFE_INTEGER },
   )
   let html = ''
   await new Promise<void>((done, fail) =>

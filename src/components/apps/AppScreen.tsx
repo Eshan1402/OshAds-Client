@@ -384,7 +384,7 @@ function BrandSplash({ app, className }: { app: ScreenApp; className?: string })
     >
       <div className="grid justify-items-center gap-[4cqw] px-[8cqw] text-center">
         {app.iconImage ? (
-          <img src={app.iconImage} alt="" className="size-[30cqw] rounded-[22%] bg-white object-cover shadow-md ring-1 ring-line" />
+          <img src={app.iconImage} alt="" width={96} height={96} className="size-[30cqw] rounded-[22%] bg-white object-cover shadow-md ring-1 ring-line" />
         ) : (
           <span className="grid size-[30cqw] place-items-center rounded-[22%] bg-surface-2">
             <DynamicIcon name={app.icon} className="size-[16cqw]" strokeWidth={2} />

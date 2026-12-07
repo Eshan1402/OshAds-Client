@@ -97,7 +97,7 @@ export default function MemoryMatch() {
                     matched.has(c.id) ? 'border-[#16A34A]' : 'border-line',
                   )}
                 >
-                  {c.src ? <img src={c.src} alt="" className="size-3/5 rounded-[22%] bg-white object-cover" draggable={false} /> : <span className="size-1/2 rounded-full" style={{ background: c.color }} />}
+                  {c.src ? <img src={c.src} alt="" width={64} height={64} className="size-3/5 rounded-[22%] bg-white object-cover" draggable={false} /> : <span className="size-1/2 rounded-full" style={{ background: c.color }} />}
                 </span>
               </span>
             </button>

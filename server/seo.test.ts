@@ -4,7 +4,7 @@ import { apps } from '../src/data/apps'
 import { posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
 import { published } from '../src/data/legal'
-import { llmsTxt, pageFor, renderPage, sitemapXml } from './seo'
+import { hostMedia, llmsTxt, pageFor, renderPage, sitemapXml } from './seo'
 
 const shell = '<html><head><title>x</title><meta name="description" content="x" /></head><body><div id="root"></div></body></html>'
 const app = apps[0]
@@ -150,4 +150,14 @@ test('server-rendered pages keep their text exactly, even with $ signs, and carr
   assert.ok(html.includes('<html lang="en" class="site">'))
   assert.ok(!html.includes('crawl-copy'))
   assert.ok(html.includes('window.__OSH_QUERIES__=[["k",{"data":"\\u003c/script>"}]]'))
+})
+
+test('uploaded images are served as files, not inline data URLs', () => {
+  const { apps: out, files } = hostMedia([{ ...app, iconImage: 'data:image/png;base64,AAAA', screenshotImages: ['data:image/jpeg;base64,BBBB', '/shot.png'] }, { ...app, id: 'plain', iconImage: undefined }])
+  assert.match(out[0].iconImage!, /^\/media\/[^/]+\/icon\.png\?v=[0-9a-f]{10}$/)
+  assert.match(out[0].screenshotImages![0], /\/screen-1\.jpg\?v=/)
+  assert.equal(out[0].screenshotImages![1], '/shot.png')
+  assert.equal(out[1].iconImage, undefined)
+  assert.equal(files.get(out[0].iconImage!.split('?')[0])?.type, 'image/png')
+  assert.equal(files.size, 2)
 })

@@ -13,6 +13,9 @@ import { SilkRibbons } from '@/components/motion/SilkRibbons'
  * Users' homepage hero. A centred serif headline over a slow dial of the real logos of apps that are live right now.
  * The words rise out of masks on load and the dial swings up into place; scrolling turns the dial while the copy lifts away.
  */
+// True only for the first Hero after a server-rendered load: its text is already on screen, so hiding it to replay the intro would flash and delay LCP.
+let serverPainted = typeof window !== 'undefined' && '__OSH_QUERIES__' in window
+
 export function Hero() {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
@@ -21,13 +24,16 @@ export function Hero() {
 
   useGSAP(
     () => {
+      const skipIntro = serverPainted
+      serverPainted = false
       if (reduceMotion()) return
+      const scrub = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
+      gsap.to('.hero-copy', { y: -90, opacity: 0, ease: 'none', scrollTrigger: scrub })
+      if (skipIntro) return
       const split = SplitText.create('.hero-title', { type: 'words', mask: 'words' })
       gsap.timeline({ defaults: { ease: 'expo.out' } })
         .from(split.words, { yPercent: 115, duration: 1.5, stagger: 0.07 })
         .from('.hero-fade', { y: 22, opacity: 0, duration: 1.2, stagger: 0.09 }, '-=1.1')
-      const scrub = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
-      gsap.to('.hero-copy', { y: -90, opacity: 0, ease: 'none', scrollTrigger: scrub })
       return () => split.revert()
     },
     { scope: root },
@@ -109,6 +115,8 @@ function Dial({ apps }: { apps?: MobileApp[] }) {
                 key={i}
                 src={a.iconImage}
                 alt=""
+                width={88}
+                height={88}
                 loading="lazy"
                 className="absolute left-1/2 top-1/2 -ml-8 -mt-8 size-16 rounded-[22%] bg-white object-cover shadow-[0_18px_30px_-18px_rgb(28_24_18/0.55)] ring-1 ring-black/5 lg:-ml-11 lg:-mt-11 lg:size-22"
                 style={{ transform: `rotate(${(360 / N) * i}deg) translateY(calc(var(--dial) * -0.44))` } as CSSProperties}

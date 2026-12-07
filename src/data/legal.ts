@@ -83,7 +83,6 @@ We do not sell your personal data. {{TO CONFIRM: true as stated}}
 
 - **Our hosting provider** runs the servers that store this data.
 - **App makers and their attribution providers** receive the click number when you follow a link to their app.
-- **Google Fonts** serves the site's fonts, so your browser connects to Google when a page loads.
 - We use no advertising networks, no outside analytics companies and no tracking pixels.
 
 App makers learn that an install came from OshAds. They do not receive your name or contact details from us. {{TO CONFIRM}}
