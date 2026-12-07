@@ -16,3 +16,9 @@ test('leaves apps other than Chinmay, and clean Chinmay records, untouched', () 
   const fixed = fixApp({ ...base, slug: 'chinmay', name: 'Chinmay', benefits: ['Fast', 'APR 26% to 36%'] } as never)
   assert.deepEqual(fixed?.benefits, ['Fast'])
 })
+
+test('the duplicate Chinmay listing is paused (not deleted), once', () => {
+  const dup = { slug: 'chinmay-personal-loan-app', name: 'Chinmay - Personal Loan App', status: 'live', tagline: '', description: '', benefits: [], features: [] }
+  assert.equal(fixApp(dup as never)?.status, 'paused')
+  assert.equal(fixApp({ ...dup, status: 'paused' } as never), null)
+})

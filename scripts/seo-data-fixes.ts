@@ -1,5 +1,5 @@
 /**
- * One-time fixes to live app records from the SEO audit (seo-handoff/IMPLEMENTATION-SPEC.md, T1).
+ * One-time fixes to live app records from the SEO audit (seo-handoff/IMPLEMENTATION-SPEC.md, T1 and T7).
  * Prints every change first; writes nothing unless you pass --apply. Each change is logged to the change history.
  *
  *   npm run seo:data-fixes                                   (dry run, local)
@@ -25,7 +25,11 @@ export function strip(text: string) {
     .trim()
 }
 
+/** T7: duplicate listings, now 301-redirected to the main one (server/seo.ts REDIRECTS). Paused, not deleted, so it can be undone. */
+export const DUPLICATES = ['chinmay-personal-loan-app']
+
 export function fixApp(app: MobileApp): MobileApp | null {
+  if (DUPLICATES.includes(app.slug)) return app.status === 'paused' ? null : { ...app, status: 'paused' }
   if (!/chinmay/i.test(`${app.slug} ${app.name}`)) return null
   const next: MobileApp = {
     ...app,
@@ -45,7 +49,7 @@ if (process.argv[1]?.endsWith('seo-data-fixes.ts')) {
     if (!next) continue
     n++
     console.log(`\n=== ${app.name} (/app/${app.slug}) ===`)
-    for (const key of ['tagline', 'description', 'benefits', 'features'] as const) {
+    for (const key of ['status', 'tagline', 'description', 'benefits', 'features'] as const) {
       if (JSON.stringify(app[key]) === JSON.stringify(next[key])) continue
       console.log(`--- ${key} before:\n${JSON.stringify(app[key], null, 2)}\n+++ ${key} after:\n${JSON.stringify(next[key], null, 2)}`)
     }

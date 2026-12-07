@@ -37,7 +37,7 @@ import { bundle, campaignStats, liveVisitors } from './analytics'
 import { appTrends, blogTrending, cleanSource, recordEvent, stats, visitOf } from './events'
 import * as rewards from './rewards'
 import { limiter } from './limit'
-import { llmsTxt, pageFor, renderPage, sitemapXml } from './seo'
+import { llmsTxt, pageFor, REDIRECTS, renderPage, sitemapXml } from './seo'
 
 const PORT = Number(process.env.PORT ?? 8788)
 const STATS_TOKEN = process.env.STATS_TOKEN ?? ''
@@ -509,6 +509,11 @@ createServer(async (req, res) => {
     if (url.pathname === '/sitemap.xml') {
       res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' })
       return res.end(sitemapXml(listed()))
+    }
+    const moved = REDIRECTS[url.pathname.replace(/\/+$/, '')]
+    if (moved) {
+      res.writeHead(301, { Location: moved + url.search, 'Cache-Control': 'public, max-age=86400' })
+      return res.end()
     }
     staticFile(res, url.pathname)
   } catch (e) {
