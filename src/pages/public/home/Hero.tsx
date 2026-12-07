@@ -114,7 +114,7 @@ function Dial({ apps }: { apps?: MobileApp[] }) {
               <img
                 key={i}
                 src={a.iconImage}
-                alt=""
+                alt={a.name}
                 width={88}
                 height={88}
                 loading="lazy"

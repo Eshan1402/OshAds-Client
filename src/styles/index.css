@@ -561,3 +561,9 @@ html.reveal-on [data-reveal] { transition: opacity 1s cubic-bezier(0.16, 1, 0.3,
   body { background: #fff; color: #000; }
   .print-area { box-shadow: none !important; border: none !important; }
 }
+
+/* The mobile cookie bar sits on top of a page's sticky CTA bar (app pages) rather than covering it. */
+@media (max-width: 1023.98px) {
+  html:has([data-sticky-cta]) .cookie-bar { bottom: calc(53px + max(0.75rem, env(safe-area-inset-bottom))); }
+  html:has([data-sticky-cta]) .cookie-spacer { height: 150px; }
+}

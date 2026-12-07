@@ -46,27 +46,36 @@ export function CookieConsent() {
 
   if (!open) return null
   return (
-    <div
-      role="dialog"
-      aria-live="polite"
-      aria-label="Cookie preferences"
-      className="fixed inset-x-0 bottom-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
-    >
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-3xl border border-line bg-surface p-5 shadow-[0_24px_60px_-24px_rgb(10_20_48/0.45)] sm:flex-row sm:items-center sm:gap-5">
-        <Cookie className="hidden size-6 shrink-0 text-accent-text sm:block" aria-hidden />
-        <p className="flex-1 text-[13px] leading-relaxed text-muted">
-          <span className="font-semibold text-fg">Can we remember you?</span> One cookie from OshAds (no ad or third-party cookies) lets us tell when you
-          come back, so we can count real visitors and improve the site. Decline and we still count visits, just without recognising you.
-        </p>
-        <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={() => choose(false)} className="h-10 flex-1 rounded-full border border-line px-4 text-sm font-medium text-fg transition hover:bg-surface-2 sm:flex-none">
-            Decline
-          </button>
-          <button type="button" onClick={() => choose(true)} className="h-10 flex-1 rounded-full bg-fg px-5 text-sm font-semibold text-bg transition active:scale-[0.97] sm:flex-none">
-            Accept
-          </button>
+    <>
+      {/* Room at the end of the page so the bar never hides the last links. */}
+      <div className="cookie-spacer h-[76px] sm:h-[120px]" aria-hidden />
+      <div
+        role="dialog"
+        aria-live="polite"
+        aria-label="Cookie preferences"
+        // Phones: a slim full-width bar (under 15% of the screen) that sits above a page's sticky CTA (see .cookie-bar in index.css).
+        className="cookie-bar fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-20px_rgb(10_20_48/0.35)] sm:border-0 sm:bg-transparent sm:p-4 sm:shadow-none"
+      >
+        <div className="mx-auto flex max-w-3xl items-center gap-3 sm:gap-5 sm:rounded-3xl sm:border sm:border-line sm:bg-surface sm:p-5 sm:shadow-[0_24px_60px_-24px_rgb(10_20_48/0.45)]">
+          <Cookie className="hidden size-6 shrink-0 text-accent-text sm:block" aria-hidden />
+          <p className="flex-1 text-xs leading-snug text-muted sm:text-[13px] sm:leading-relaxed">
+            <span className="font-semibold text-fg">Can we remember you?</span>{' '}
+            <span className="sm:hidden">One OshAds cookie to spot return visits. No ad cookies.</span>
+            <span className="hidden sm:inline">
+              One cookie from OshAds (no ad or third-party cookies) lets us tell when you come back, so we can count real visitors and improve the site.
+              Decline and we still count visits, just without recognising you.
+            </span>
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={() => choose(false)} className="h-10 rounded-full border border-line px-3.5 text-[13px] font-medium text-fg transition hover:bg-surface-2 sm:px-4 sm:text-sm">
+              Decline
+            </button>
+            <button type="button" onClick={() => choose(true)} className="h-10 rounded-full bg-fg px-4 text-[13px] font-semibold text-bg transition active:scale-[0.97] sm:px-5 sm:text-sm">
+              Accept
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
