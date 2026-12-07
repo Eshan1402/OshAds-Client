@@ -16,6 +16,9 @@ const SITE = (process.env.SITE_URL ?? 'https://click.oshads.com').replace(/\/$/,
 const NAME = 'OshAds'
 const DEFAULT_DESC = 'OshAds is a free guide to mobile apps: plain-language listings, links to official stores only, and rewards for installing selected apps.'
 
+/** Permanent redirects for retired URLs (SEO audit T7). server/index.ts answers them with a 301. */
+export const REDIRECTS: Record<string, string> = { '/app/chinmay-personal-loan-app': '/app/chinmay' }
+
 type Page = { status: number; title: string; description: string; path: string; h1: string; body: string; jsonLd: object[]; noindex?: boolean; image?: string }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -270,14 +273,22 @@ export function llmsTxt(apps: MobileApp[]) {
   ].join('\n')
 }
 
-/** sitemap.xml from the live catalogue, so apps added in the dashboard reach search engines without a rebuild. */
-export function sitemapXml(apps: MobileApp[], today = new Date().toISOString().slice(0, 10)) {
-  const urls = [
-    ...['/', '/games', '/brands', '/explore', '/trending', '/categories', '/blog', '/about', '/rewards'].map((p) => [p, today]),
-    ...categories.map((c) => [`/categories/${c.slug}`, today]),
-    ...games.map((g) => [`/games/${g.id}`, today]),
-    ...posts.map((p) => [`/blog/${p.slug}`, p.date]),
-    ...apps.filter((a) => a.status === 'live').map((a) => [`/app/${a.slug}`, a.updatedAt.slice(0, 10)]),
-  ]
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="x2">\n${urls.map(([loc, mod]) => `  <url><loc>${esc(SITE + loc)}</loc><lastmod>${mod}</lastmod></url>`).join('\n')}\n</urlset>\n`
+/** A category with no listed app and no written guide: nothing worth indexing (noindex, left out of the sitemap). */
+export const emptyCategory = (slug: string, live: MobileApp[]) => !categoryGuides[slug as keyof typeof categoryGuides] && !live.some((a) => a.category === slug)
+
+/**
+ * sitemap.xml from the live catalogue, so apps added in the dashboard reach search engines without a rebuild.
+ * Each URL once; lastmod only where the content has a real date (a post's or a listing's), never the build date.
+ */
+export function sitemapXml(apps: MobileApp[]) {
+  const live = apps.filter((a) => a.status === 'live' && !REDIRECTS[`/app/${a.slug}`])
+  const urls = new Map<string, string | undefined>([
+    ...['/', '/about', '/blog', '/brands', '/categories', '/explore', '/games', '/rewards', '/trending', ...Object.keys(legalPages)].map((p) => [p, undefined] as const),
+    ...categories.filter((c) => !emptyCategory(c.slug, live)).map((c) => [`/categories/${c.slug}`, undefined] as const),
+    ...games.map((g) => [`/games/${g.id}`, undefined] as const),
+    ...posts.map((p) => [`/blog/${p.slug}`, p.date] as const),
+    ...live.map((a) => [`/app/${a.slug}`, a.updatedAt?.slice(0, 10) || undefined] as const),
+  ])
+  const entry = ([loc, mod]: [string, string | undefined]) => `  <url><loc>${esc(SITE + loc)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}</url>`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(entry).join('\n')}\n</urlset>\n`
 }

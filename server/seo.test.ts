@@ -123,3 +123,16 @@ test('paid listings carry the Sponsored label and the reward and install disclos
   for (const text of ['Sponsored', 'The app maker pays OshAds for confirmed installs.', 'OshAds may be paid when you install this app.', 'href="/disclosure"']) assert.ok(html.includes(text), text)
   assert.ok(renderPage(shell, pageFor('/', [paid])).includes('App makers pay us for listings and installs.'))
 })
+
+test('sitemap: valid namespace, each URL once, real dates only, no empty categories or redirected apps', () => {
+  const loan = apps.find((a) => a.category === 'loans')!
+  const xml = sitemapXml([loan, { ...loan, id: 'dup' }, { ...loan, id: 'old', slug: 'chinmay-personal-loan-app' }])
+  assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  assert.equal(new Set(locs).size, locs.length)
+  assert.ok(!xml.includes('chinmay-personal-loan-app'))
+  assert.ok(!xml.includes('/categories/food<'), 'no apps and no guide')
+  assert.ok(xml.includes('/categories/loans<') && xml.includes('/categories/banking<'), 'has apps, or a written guide')
+  assert.match(xml, /\/games<\/loc><\/url>/) // hubs carry no build-date lastmod
+  assert.match(xml, new RegExp(`/app/${loan.slug}</loc><lastmod>${loan.updatedAt.slice(0, 10)}</lastmod>`))
+})
