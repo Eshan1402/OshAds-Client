@@ -50,7 +50,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
     <div className="mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-2 text-[13px] text-subtle">{eyebrow}</div>}
-        <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-fg sm:text-[28px]">{title}</h1>
+        <h1 className="font-serif text-[28px] font-normal leading-[1.1] tracking-[-0.025em] text-fg sm:text-[34px]">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

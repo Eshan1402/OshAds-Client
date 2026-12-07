@@ -6,11 +6,11 @@ const { checkClaims } = await import('./google')
 const auth = await import('./auth')
 
 const now = 1_800_000_000
-const good = { iss: 'https://accounts.google.com', aud: 'cid', exp: now + 60, nonce: 'n1', email: 'Shobit@oshads.com', email_verified: true, hd: 'oshads.com', name: 'Shobit' }
+const good = { iss: 'https://accounts.google.com', aud: 'cid', exp: now + 60, nonce: 'n1', email: 'Shobhit@oshads.com', email_verified: true, hd: 'oshads.com', name: 'Shobhit' }
 const check = (over: Record<string, unknown>) => checkClaims({ ...good, ...over }, 'n1', 'cid', now)
 
 test('only verified Google Workspace accounts on oshads.com get in', () => {
-  assert.deepEqual(check({}), { email: 'shobit@oshads.com', name: 'Shobit' })
+  assert.deepEqual(check({}), { email: 'shobhit@oshads.com', name: 'Shobhit' })
   assert.deepEqual(check({ hd: undefined }), { error: 'not_staff' }) // personal Gmail has no hd
   assert.deepEqual(check({ email: 'x@gmail.com', hd: 'oshads.com' }), { error: 'not_staff' })
   assert.deepEqual(check({ email: 'x@evil-oshads.com', hd: 'evil-oshads.com' }), { error: 'not_staff' })

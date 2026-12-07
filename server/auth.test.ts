@@ -15,12 +15,12 @@ test('passwords are hashed, verified, and never stored as typed', () => {
 
 test('login succeeds only with the right password, and issues a session the server recognises', () => {
   auth.seedUsers()
-  assert.equal(auth.login('shobit@oshads.com', 'nope-nope-nope', false), null)
+  assert.equal(auth.login('shobhit@oshads.com', 'nope-nope-nope', false), null)
   assert.equal(auth.login('nobody@oshads.com', 'correct-horse-battery', false), null)
-  const s = auth.login('SHOBIT@oshads.com', 'correct-horse-battery', true)
+  const s = auth.login('SHOBHIT@oshads.com', 'correct-horse-battery', true)
   assert.ok(s)
   const req = { headers: { cookie: `theme=dark; sid=${s.token}` } } as never
-  assert.equal(auth.currentSession(req)?.user.email, 'shobit@oshads.com')
+  assert.equal(auth.currentSession(req)?.user.email, 'shobhit@oshads.com')
   auth.logout(req)
   assert.equal(auth.currentSession(req), null)
 })
@@ -41,12 +41,12 @@ test('login attempts are throttled per IP', () => {
 test('renaming an account or changing its email is stored, and the new email signs in', () => {
   auth.seedUsers()
   const [me] = auth.listUsers()
-  const saved = auth.updateUser(me.id, { name: 'Shobhit', email: 'shobhit@oshads.com' })
+  const saved = auth.updateUser(me.id, { name: 'Shobhit K', email: 'growth@oshads.com' })
   assert.ok(saved && saved !== 'taken')
-  assert.equal(auth.listUsers().find((u) => u.id === me.id)?.name, 'Shobhit') // read back from the database
-  assert.ok(auth.login('shobhit@oshads.com', 'correct-horse-battery', false))
+  assert.equal(auth.listUsers().find((u) => u.id === me.id)?.name, 'Shobhit K') // read back from the database
+  assert.ok(auth.login('growth@oshads.com', 'correct-horse-battery', false))
   assert.equal(auth.login(me.email, 'correct-horse-battery', false), null) // old email no longer works
   const other = auth.staffUser('second@oshads.com', 'Second')
-  assert.equal(auth.updateUser(other.id, { email: 'SHOBHIT@oshads.com' }), 'taken')
+  assert.equal(auth.updateUser(other.id, { email: 'GROWTH@oshads.com' }), 'taken')
   assert.equal(auth.updateUser('u_missing', { name: 'x' }), null)
 })

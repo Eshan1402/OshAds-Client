@@ -2,7 +2,7 @@ import type { Permission, Role, User } from '@/types'
 
 /** The staff accounts. Accounts and password hashes live on the server (server/auth.ts seeds them). */
 export const users: User[] = [
-  { id: 'u_priya', name: 'Shobit', email: 'shobit@oshads.com', role: 'admin', title: 'Head of Growth', avatarColor: '#1B3FD0' },
+  { id: 'u_priya', name: 'Shobhit', email: 'shobhit@oshads.com', role: 'admin', title: 'Head of Growth', avatarColor: '#1B3FD0' },
 ]
 
 export const rolePermissions: Record<Role, Permission[]> = {

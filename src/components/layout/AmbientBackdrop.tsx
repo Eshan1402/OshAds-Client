@@ -20,8 +20,8 @@ export function AmbientBackdrop({ subtle }: { subtle?: boolean }) {
         className={cn(
           'absolute -right-[14%] top-[34%] size-[52vmax] rounded-full blur-3xl',
           subtle
-            ? 'bg-[radial-gradient(circle,rgb(124_196_255/0.12),transparent_62%)] dark:bg-[radial-gradient(circle,rgb(76_141_255/0.10),transparent_62%)]'
-            : 'bg-[radial-gradient(circle,rgb(124_196_255/0.20),transparent_62%)] dark:bg-[radial-gradient(circle,rgb(76_141_255/0.16),transparent_62%)]',
+            ? 'bg-[radial-gradient(circle,rgb(214_170_96/0.14),transparent_62%)] dark:bg-[radial-gradient(circle,rgb(214_170_96/0.07),transparent_62%)]'
+            : 'bg-[radial-gradient(circle,rgb(214_170_96/0.22),transparent_62%)] dark:bg-[radial-gradient(circle,rgb(214_170_96/0.10),transparent_62%)]',
         )}
       />
       <div

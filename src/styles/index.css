@@ -4,12 +4,12 @@
 
 /* ───────────────────────── Primitive tokens ───────────────────────── */
 @theme {
-  /* One typeface for the whole site; italics of the same family for emphasis. */
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-hero: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-accent: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Same pairing as the public site: Manrope for the interface, the Fraunces serif for page titles (font-serif). */
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-hero: 'Fraunces', Georgia, serif;
+  --font-accent: 'Fraunces', Georgia, serif;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* OshAds royal blue, sampled from the logo (600 = primary). */
@@ -139,27 +139,27 @@
 
 /* ───────────────────────── Semantic tokens ───────────────────────── */
 :root {
-  --bg: #f7f8fb;
-  --surface: #ffffff;
-  --surface-2: #f1f3f8;
-  --surface-3: #e8ecf3;
-  --line: #e3e7ee;
-  --line-strong: #cfd5df;
-  --fg: #0a1430;
-  --muted: #475066;
-  --subtle: #5a6478; /* 5.6:1 on white */
+  --bg: #f4f1ea;
+  --surface: #fbfaf6;
+  --surface-2: #f0ece3;
+  --surface-3: #e6e0d4;
+  --line: rgb(28 24 18 / 0.09);
+  --line-strong: rgb(28 24 18 / 0.18);
+  --fg: #15130f;
+  --muted: #57524a;
+  --subtle: #6b665d; /* 5.2:1 on the paper */
   --accent: #1b3fd0;
   --logo: #1b3fd0;
   /* Surfaces are solid: the old frosted-glass tokens now resolve to clean white cards with a hairline edge. */
-  --glass-bg: #ffffff;
-  --glass-bg-strong: rgb(255 255 255 / 0.9);
-  --glass-edge: #e6e9ef;
+  --glass-bg: #fbfaf6;
+  --glass-bg-strong: rgb(251 250 246 / 0.88);
+  --glass-edge: rgb(28 24 18 / 0.09);
   --glass-line: transparent;
   --glass-highlight: transparent;
   --glass-sheen: transparent;
-  --glass-shadow: 0 1px 2px rgb(11 21 38 / 0.04), 0 8px 24px -16px rgb(11 21 38 / 0.18);
+  --glass-shadow: 0 1px 2px rgb(28 24 18 / 0.04), 0 10px 28px -18px rgb(28 24 18 / 0.22);
   --accent-hover: #1633ae;
-  --accent-soft: #eef2ff;
+  --accent-soft: rgb(27 63 208 / 0.08);
   --accent-text: #1b3fd0;
   /* Brand gradient stops — darker on light surfaces, brighter on dark, so gradient text keeps its contrast. */
   --grad-1: #1b3fd0;
@@ -183,7 +183,7 @@
   --chart-5: #e5484d;
   --chart-6: #0284c7;
   --chart-other: #98a2b3;
-  --chart-grid: #eef0f4;
+  --chart-grid: #ebe5d9;
 
   --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
@@ -196,27 +196,27 @@
 }
 
 .dark {
-  --bg: #0a0d14;
-  --surface: #10141d;
-  --surface-2: #161b26;
-  --surface-3: #1d2331;
-  --line: #222836;
-  --line-strong: #30384a;
-  --fg: #eef1f6;
-  --muted: #a3acbd;
-  --subtle: #8f98ab; /* 5.4:1+ on every dark surface */
-  --accent: #2f5bff;
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #22201b;
+  --surface-3: #2c2923;
+  --line: rgb(255 248 235 / 0.08);
+  --line-strong: rgb(255 248 235 / 0.16);
+  --fg: #f3efe6;
+  --muted: #b8b2a6;
+  --subtle: #a09a8d; /* 5.4:1+ on every dark surface */
+  --accent: #4d73ff;
   --logo: #3463ff;
-  --glass-bg: rgb(20 26 40 / 0.46);
-  --glass-bg-strong: rgb(16 21 33 / 0.66);
-  --glass-edge: rgb(255 255 255 / 0.09);
+  --glass-bg: rgb(30 28 24 / 0.6);
+  --glass-bg-strong: rgb(26 25 21 / 0.82);
+  --glass-edge: rgb(255 248 235 / 0.09);
   --glass-line: rgb(255 255 255 / 0.06);
   --glass-highlight: rgb(255 255 255 / 0.12);
   --glass-sheen: rgb(255 255 255 / 0.06);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -14px rgb(0 0 0 / 0.6);
   --accent-hover: #4c7dff;
-  --accent-soft: rgb(61 107 255 / 0.14);
-  --accent-text: #8fb0ff;
+  --accent-soft: rgb(111 143 255 / 0.14);
+  --accent-text: #a9bcff;
   --grad-1: #6d96ff;
   --grad-2: #4c7dff;
   --grad-3: #7fb0ff;
@@ -237,7 +237,7 @@
   --chart-5: #e5574d;
   --chart-6: #2a9fd0;
   --chart-other: #5d6678;
-  --chart-grid: #1a2030;
+  --chart-grid: #26231e;
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.2);
