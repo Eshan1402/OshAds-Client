@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { gameById, games } from '@/data/games'
 import { posts } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { gameHeading, gameTitle, TITLES } from '@/lib/meta'
 import { PageTransition } from '@/components/layout/PageTransition'
 import { Container } from '@/components/site/Site'
 import { GamesSection } from './home/Games'
@@ -12,14 +13,14 @@ export default function GamesPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const game = gameById(id)
-  useDocumentTitle(game ? `${game.name}: play free online` : 'Free online games')
+  useDocumentTitle(game ? gameTitle(game.name) : TITLES['/games'])
   if (id && !game) return <NotFoundPage />
   const tips = posts.filter((p) => p.category === 'games')
 
   return (
     <PageTransition>
       <div className="pt-4">
-        <GamesSection as="h1" initial={game?.id} onPick={(g) => navigate(`/games/${g}`, { replace: true, preventScrollReset: true })} />
+        <GamesSection as="h1" title={game && gameHeading(game.name)} initial={game?.id} onPick={(g) => navigate(`/games/${g}`, { replace: true, preventScrollReset: true })} />
       </div>
       <Container className="py-20 sm:py-28">
         <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">

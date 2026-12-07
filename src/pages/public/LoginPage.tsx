@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { authService } from '@/services/authService'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Checkbox, Field, Input } from '@/components/ui/Form'
@@ -26,7 +27,7 @@ function GoogleMark() {
 }
 
 export default function LoginPage() {
-  useDocumentTitle('Manager login')
+  useDocumentTitle(TITLES['/login'])
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

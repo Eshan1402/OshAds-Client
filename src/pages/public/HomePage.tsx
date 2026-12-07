@@ -1,4 +1,5 @@
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
 import { Hero } from './home/Hero'
@@ -13,7 +14,7 @@ import { Why } from './home/Why'
  * then the hand-off to brands. Only apps with a running campaign are listed; app scenes appear once there are apps.
  */
 export default function HomePage() {
-  useDocumentTitle('Discover apps worth installing')
+  useDocumentTitle(TITLES['/'])
   const n = useQuery('apps:list:all', () => appsService.list()).data?.length ?? 0
   return (
     <>

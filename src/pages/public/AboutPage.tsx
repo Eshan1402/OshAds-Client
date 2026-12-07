@@ -2,6 +2,7 @@ import { BadgeCheck, Fingerprint, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ADDRESS, COMPANY } from '@/data/legal'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { PageTransition, Reveal } from '@/components/layout/PageTransition'
 import { Accent, Container, Cta, Heading, InkHero, Panel, Section } from '@/components/site/Site'
 
@@ -12,14 +13,14 @@ const pillars = [
 ]
 
 export default function AboutPage() {
-  useDocumentTitle('About')
+  useDocumentTitle(TITLES['/about'])
   return (
     <PageTransition>
       <InkHero labelledBy="about-title">
         <Container className="pb-24 pt-16 sm:pb-28 sm:pt-24">
-          <p className="text-[13px] font-semibold text-accent">About OshAds</p>
+          <p className="text-[13px] font-semibold text-accent">Creativity that converts. Driven by results.</p>
           <h1 id="about-title" className="mt-5 max-w-[16ch] text-[44px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[64px]">
-            Creativity that converts. <Accent invert>Driven by results.</Accent>
+            About <Accent invert>OshAds</Accent>
           </h1>
           <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted">
             OshAds is a full-service advertising and digital growth partner, trusted by 300+ businesses over 15+ years. This is our first-party app discovery platform: where people find apps worth installing, and where good apps reach the people who will actually use them.

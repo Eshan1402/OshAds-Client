@@ -4,6 +4,7 @@
  * is the fallback when that render is unavailable (no SSR build) or fails, so crawlers always get real text.
  */
 import { categories, categoryBySlug } from '../src/data/categories'
+import { appTitle, categoryTitle, gameHeading, gameTitle, NOT_FOUND_TITLE, postTitle, TITLES } from '../src/lib/meta'
 import { isBlogPost, posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
 import { gameById, games, type GameInfo } from '../src/data/games'
@@ -84,18 +85,18 @@ const faq = (md: string) => {
 }
 
 const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> & { body?: (apps: MobileApp[]) => string }> = {
-  '/explore': { title: `Explore all apps · ${NAME}`, h1: 'Explore apps', description: 'Browse every app listed on OshAds by category, with plain-language descriptions and links to the official stores.', body: (apps) => list(apps.map(appItem)) },
-  '/trending': { title: `Trending apps this week · ${NAME}`, h1: 'Trending apps this week', description: 'The apps OshAds visitors are viewing and installing most this week.', body: (apps) => list([...apps].sort((a, b) => (a.trendingRank ?? 999) - (b.trendingRank ?? 999)).slice(0, 20).map(appItem)) },
-  '/categories': { title: `App categories · ${NAME}`, h1: 'App categories', description: 'Find apps by category: small loans, banking, trading, crypto, insurance, shopping, food and more.', body: () => list(categories.map((c) => `${link(`/categories/${c.slug}`, c.name)}: ${esc(c.description)}`)) },
+  '/explore': { title: TITLES['/explore'], h1: 'Every app, checked and explained.', description: 'Browse every app listed on OshAds by category, with plain-language descriptions and links to the official stores.', body: (apps) => list(apps.map(appItem)) },
+  '/trending': { title: TITLES['/trending'], h1: 'What people are opening this week.', description: 'The apps OshAds visitors are viewing and installing most this week.', body: (apps) => list([...apps].sort((a, b) => (a.trendingRank ?? 999) - (b.trendingRank ?? 999)).slice(0, 20).map(appItem)) },
+  '/categories': { title: TITLES['/categories'], h1: 'Find apps by what matters to you.', description: 'Find apps by category: small loans, banking, trading, crypto, insurance, shopping, food and more.', body: () => list(categories.map((c) => `${link(`/categories/${c.slug}`, c.name)}: ${esc(c.description)}`)) },
   '/games': {
-    title: `Free online games, no download · ${NAME}`,
-    h1: 'Free online games, no download',
+    title: TITLES['/games'],
+    h1: 'Free online games, no download.',
     description: 'Play 7 free browser games on phone or computer: Snake, Bubble Shooter, Block Puzzle, Word Search, Color Sort, Memory Match and Farm Stand. No sign-up.',
     body: () => games.map((g) => `<h2>${link(`/games/${g.id}`, g.name)}</h2><p>${esc(g.about)}</p><p>${esc(`How to play: ${g.how}`)}</p>`).join('') + `<h2>Tips</h2>${list(posts.filter((p) => p.category === 'games').map((p) => link(`/blog/${p.slug}`, p.title)))}`,
   },
-  '/blog': { title: `Blog: world news, tech and trending stories · ${NAME}`, h1: 'Blog', description: 'The latest world news, technology, gaming and trending stories, explained in plain words with sources named. New posts every week.', body: () => list(posts.filter(isBlogPost).map((p) => `${link(`/blog/${p.slug}`, p.title)}: ${esc(p.excerpt)}`)) },
+  '/blog': { title: TITLES['/blog'], h1: 'What’s new in the world, in plain words.', description: 'The latest world news, technology, gaming and trending stories, explained in plain words with sources named. New posts every week.', body: () => list(posts.filter(isBlogPost).map((p) => `${link(`/blog/${p.slug}`, p.title)}: ${esc(p.excerpt)}`)) },
   '/about': {
-    title: `About · ${NAME}`,
+    title: TITLES['/about'],
     h1: 'About OshAds',
     description: 'OshAds helps people discover apps worth installing and helps good apps find the people who will love them. Driven by results.',
     body: () =>
@@ -106,8 +107,8 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
       ].map(esc))}<h2>For app makers</h2><p>${esc('Launch install, engagement and reactivation campaigns on CPA or CPC models with fraud filtering built in. Users arrive looking for apps, not interrupted by them, with live reporting on impressions, clicks, installs and conversion by campaign, country and device, and postbacks to AppsFlyer, Adjust, Branch, Singular and more.')}</p><h2>Who runs OshAds</h2><p>${esc(`OshAds is run by ${COMPANY}, ${ADDRESS}.`)}</p><p>How we make money: ${link('/disclosure', 'disclosure')}.</p><p>Your data: ${link('/privacy', 'privacy policy')} · ${link('/terms', 'terms')} · ${link('/contact', 'contact')}.</p><p>${link('/explore', 'Explore apps')} · ${link('/blog', 'Read our blog')}</p>`,
   },
   '/brands': {
-    title: `Grow your app with OshAds · ${NAME}`,
-    h1: 'Grow your app with people already looking',
+    title: TITLES['/brands'],
+    h1: 'Grow your app with people already looking.',
     description: 'OshAds puts your app in front of people comparing apps. Install, engagement and reactivation campaigns priced per install, action, click or impression.',
     body: () =>
       `<h2>What we do for your app</h2>${list([
@@ -119,8 +120,8 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
       ].map(esc))}<h2>How it works</h2>${list(['Tell us your goal.', 'We launch your campaign.', 'Track every install through your own attribution partner.'].map(esc))}<p>${link('/brands#contact', 'Talk to us')}</p>`,
   },
   '/rewards': {
-    title: `Rewards · ${NAME}`,
-    h1: 'Earn Osh coins',
+    title: TITLES['/rewards'],
+    h1: 'Earn coins on the apps you install.',
     description: 'Install apps marked with a reward from their official store and earn Osh coins. No account needed.',
     body: (apps) =>
       `<h2>How it works</h2>${list([
@@ -129,22 +130,22 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
         'Swap your coins for coupons. Your balance is kept until then.',
       ].map(esc))}<p>${esc(REWARD_DISCLOSURE)}</p><p>${esc('Your wallet is saved in this browser. Clearing site data or switching device starts a new wallet.')}</p><h2>Apps with rewards</h2>${list(apps.filter((a) => a.reward).slice(0, 30).map(appItem))}`,
   },
-  '/search': { title: `Search apps · ${NAME}`, h1: 'Search apps', description: DEFAULT_DESC, noindex: true },
-  '/login': { title: `Sign in · ${NAME}`, h1: 'Sign in', description: DEFAULT_DESC, noindex: true },
+  '/search': { title: TITLES['/search'], h1: 'What are you looking for?', description: DEFAULT_DESC, noindex: true },
+  '/login': { title: TITLES['/login'], h1: 'Sign in', description: DEFAULT_DESC, noindex: true },
 }
 
 export function pageFor(rawPath: string, apps: MobileApp[]): Page {
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath
   const live = apps.filter((a) => a.status === 'live')
   const base = { status: 200, path, jsonLd: [] as object[], body: '' }
-  const notFound: Page = { ...base, status: 404, path, title: `Page not found · ${NAME}`, h1: 'Page not found', description: DEFAULT_DESC, noindex: true, body: `<p>${link('/', 'Go to the OshAds home page')}</p>` }
+  const notFound: Page = { ...base, status: 404, path, title: NOT_FOUND_TITLE, h1: 'Page not found', description: DEFAULT_DESC, noindex: true, body: `<p>${link('/', 'Go to the OshAds home page')}</p>` }
 
   if (path === '/') {
     const featured = live.filter((a) => a.promoted).concat(live.filter((a) => !a.promoted)).slice(0, 24)
     return {
       ...base,
-      title: `${NAME} — Discover apps worth installing`,
-      h1: 'Discover apps worth installing',
+      title: TITLES['/'],
+      h1: 'Discover apps. Play games. Earn rewards.',
       description: DESCRIPTIONS['/'],
       body: `<p>${esc(DEFAULT_DESC)}</p><p>${esc('OshAds is free for you. App makers pay us for listings and installs. Every listing is checked against our')} ${link('/how-we-review', '4 checks')} first. ${link('/disclosure', 'How we make money')}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(posts.filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
       jsonLd: [
@@ -168,8 +169,8 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
     if (!g) return notFound
     return {
       ...base,
-      title: `${g.name}: play free online, no download · ${NAME}`,
-      h1: `${g.name}: play free online`,
+      title: gameTitle(g.name),
+      h1: gameHeading(g.name),
       description: clip(g.about),
       body: `<p>${esc(g.about)}</p><h2>How to play</h2><p>${esc(g.how)}</p><h2>More free games</h2>${list(games.filter((x) => x.id !== g.id).map((x) => link(`/games/${x.id}`, x.name)))}`,
       jsonLd: [videoGame(g), crumbs([['Home', '/'], ['Games', '/games'], [g.name, path]])],
@@ -181,8 +182,8 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
     const inCat = live.filter((a) => a.category === cat.slug)
     return {
       ...base,
-      title: `${cat.name} apps · ${NAME}`,
-      h1: `${cat.name} apps`,
+      title: categoryTitle(cat.name),
+      h1: `${cat.name} apps.`,
       description: clip(inCat.length ? `${inCat.length} ${cat.name.toLowerCase()} apps on OshAds. ${cat.description}` : cat.description),
       noindex: emptyCategory(cat.slug, live),
       body: `<p>${esc(cat.description)}</p>${list(inCat.map(appItem))}${categoryGuides[cat.slug] ? markdown(categoryGuides[cat.slug]!) : ''}`,
@@ -201,7 +202,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
     const related = live.filter((a) => a.category === app.category && a.id !== app.id).slice(0, 8)
     return {
       ...base,
-      title: `${app.name} — ${cat?.name ?? 'App'} · ${NAME}`,
+      title: appTitle(app.name, cat?.name),
       h1: app.name,
       description: DESCRIPTIONS[path] ?? clip(`${app.name}: ${app.tagline}. ${app.description}`),
       image: app.iconImage && !app.iconImage.startsWith('data:') ? new URL(app.iconImage, SITE).href : undefined,
@@ -214,7 +215,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
     if (!post) return notFound
     return {
       ...base,
-      title: `${post.title} · ${NAME}`,
+      title: postTitle(post.title),
       h1: post.title,
       description: clip(post.excerpt),
       body: `<p>${esc(post.excerpt)}</p>${markdown(post.body)}`,

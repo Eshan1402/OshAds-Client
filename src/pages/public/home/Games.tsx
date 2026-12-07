@@ -43,7 +43,7 @@ const bestOf = (g: Game) => {
  * The arcade: a dark console with the seven games as covers, and a light screen where the chosen one plays.
  * Nothing loads until a game is started; sound can be muted and the screen can go full screen.
  */
-export function GamesSection({ initial, onPick, as: Title = 'h2' }: { initial?: string; onPick?: (id: string) => void; as?: 'h1' | 'h2' }) {
+export function GamesSection({ initial, onPick, as: Title = 'h2', title }: { initial?: string; onPick?: (id: string) => void; as?: 'h1' | 'h2'; title?: string }) {
   const [saved, setActive] = useLocalStorage('osh:games:last', GAMES[0].id)
   const active = initial ?? saved
   const game = GAMES.find((g) => g.id === active) ?? GAMES[0]
@@ -82,7 +82,7 @@ export function GamesSection({ initial, onPick, as: Title = 'h2' }: { initial?: 
             <div>
               <p className="kicker mb-4">Free games</p>
               <Title id="games-title" className="serif text-[clamp(2rem,3.6vw,3.3rem)] text-fg">
-                {Title === 'h1' ? <>Free online games, <em className="italic text-accent-text">no download.</em></> : <>Take a break, <em className="italic text-accent-text">play a quick game.</em></>}
+                {title ?? (Title === 'h1' ? <>Free online games, <em className="italic text-accent-text">no download.</em></> : <>Take a break, <em className="italic text-accent-text">play a quick game.</em></>)}
               </Title>
             </div>
             <p className="max-w-[36ch] text-[15px] leading-relaxed text-muted">Seven games, no download and no sign-up. Your best scores stay in this browser.</p>

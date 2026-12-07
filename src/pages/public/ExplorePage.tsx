@@ -6,6 +6,7 @@ import { categories, categoryBySlug } from '@/data/categories'
 import { track } from '@/lib/track'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { categoryTitle, TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService, type AppSort } from '@/services/appsService'
 import type { CategorySlug, Platform } from '@/types'
@@ -33,7 +34,7 @@ export default function ExplorePage({ fixedCategory }: { fixedCategory?: Categor
   const limit = Number(params.get('n') || PAGE)
   const debouncedQ = useDebounce(q, 200)
   const cat = category !== 'all' ? categoryBySlug[category] : undefined
-  useDocumentTitle(cat ? `${cat.name} apps` : 'Explore apps')
+  useDocumentTitle(fixedCategory ? categoryTitle(categoryBySlug[fixedCategory].name) : TITLES['/explore'])
 
   const update = (patch: Record<string, string | number | null>) => {
     const next = new URLSearchParams(params)

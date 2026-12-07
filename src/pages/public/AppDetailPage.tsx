@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { categoryBySlug } from '@/data/categories'
 import { useToast } from '@/context/ToastContext'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { appTitle } from '@/lib/meta'
 import { recordAppView } from '@/hooks/useRecentlyViewed'
 import { track } from '@/lib/track'
 import { AGE_GATED, AGE_KEY, COST_UNVERIFIED, INSTALL_DISCLOSURE, REWARD_COINS, REWARD_DISCLOSURE, SPONSORED_NOTE } from '@/data/apps'
@@ -105,7 +106,7 @@ export default function AppDetailPage() {
   // The listing is open to everyone; adult-only apps ask for an 18+ confirmation at the install click (SEO audit T2).
   const [ageAsk, setAgeAsk] = useState<{ store?: Platform } | null>(null)
   const install = (store?: Platform) => (app && AGE_GATED.includes(app.category) && !adult ? setAgeAsk({ store }) : go(store))
-  useDocumentTitle(app?.name)
+  useDocumentTitle(app && appTitle(app.name, categoryBySlug[app.category]?.name))
   useEffect(() => {
     if (!app) return
     recordAppView(app.id)

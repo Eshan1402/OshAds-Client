@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { popularSearches, searchService } from '@/services/searchService'
 import { AppCard, AppCardSkeleton } from '@/components/apps/AppCard'
@@ -15,7 +16,7 @@ export default function SearchPage() {
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
   const debounced = useDebounce(q.trim(), 220)
-  useDocumentTitle(debounced ? `“${debounced}”` : 'Search')
+  useDocumentTitle(TITLES['/search'])
 
   useEffect(() => {
     setParams(debounced ? { q: debounced } : {}, { replace: true })

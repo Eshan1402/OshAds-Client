@@ -2,6 +2,7 @@ import { Coins, Gift, Hourglass, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { REWARD_COINS, REWARD_DISCLOSURE } from '@/data/apps'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
 import { rewardsService } from '@/services/rewardsService'
@@ -16,7 +17,7 @@ import { Accent, ArrowLink, Container, Heading, InkHero, Panel, Section } from '
 const statusLabel = { pending: ['Pending', 'warning'], confirmed: ['Added', 'success'], rejected: ['Not confirmed', 'neutral'] } as const
 
 export default function RewardsPage() {
-  useDocumentTitle('Osh coins')
+  useDocumentTitle(TITLES['/rewards'])
   const wallet = useQuery('rewards:wallet', () => rewardsService.wallet())
   const apps = useQuery('apps:list:all', () => appsService.list())
   const byId = new Map(apps.data?.map((a) => [a.id, a]))

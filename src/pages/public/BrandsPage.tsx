@@ -5,6 +5,7 @@ import { brands } from '@/data/brands'
 import { categories } from '@/data/categories'
 import { LEAD_INTERESTS } from '@/data/leads'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
@@ -34,7 +35,7 @@ const STEPS = [
 
 /** The brand side of OshAds: what we do for app companies, how it works, where we reach, and a way to talk to us. */
 export default function BrandsPage() {
-  useDocumentTitle('Grow your app with OshAds')
+  useDocumentTitle(TITLES['/brands'])
   const reduced = usePrefersReducedMotion()
   const live = useQuery('apps:list:all', () => appsService.list()).data
   const liveCategories = categories.filter((c) => live?.some((a) => a.category === c.slug))

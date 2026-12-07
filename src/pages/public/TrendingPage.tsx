@@ -3,6 +3,7 @@ import { ArrowUpRight, Download, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { categoryBySlug } from '@/data/categories'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
 import { formatDownloads } from '@/utils/format'
@@ -13,7 +14,7 @@ import { PageTransition } from '@/components/layout/PageTransition'
 import { Accent, Container, PageHeader, Panel } from '@/components/site/Site'
 
 export default function TrendingPage() {
-  useDocumentTitle('Trending apps')
+  useDocumentTitle(TITLES['/trending'])
   const { data, error, refetch } = useQuery('apps:list:trending', () => appsService.list({ sort: 'trending' }))
   const top = data?.slice(0, 3) ?? []
   const rest = data?.slice(3, 20) ?? []

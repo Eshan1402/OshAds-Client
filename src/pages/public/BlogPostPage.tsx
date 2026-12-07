@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isBlogPost, postCategories, posts, readMinutes } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { NOT_FOUND_TITLE, postTitle } from '@/lib/meta'
 import { formatDate } from '@/utils/format'
 import { EmptyState } from '@/components/ui/Feedback'
 import { ButtonLink } from '@/components/ui/Button'
@@ -13,7 +14,7 @@ import { Container, Panel } from '@/components/site/Site'
 export default function BlogPostPage() {
   const { slug } = useParams()
   const post = posts.find((p) => p.slug === slug)
-  useDocumentTitle(post?.title ?? 'Article not found')
+  useDocumentTitle(post ? postTitle(post.title) : NOT_FOUND_TITLE)
   useEffect(() => {
     const meta = document.querySelector('meta[name="description"]')
     const site = meta?.getAttribute('content') ?? ''

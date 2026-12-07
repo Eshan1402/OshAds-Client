@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom'
 import { categories, categoryBySlug } from '@/data/categories'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
 import type { CategorySlug } from '@/types'
@@ -14,7 +15,7 @@ import NotFoundPage from './NotFoundPage'
 
 export default function CategoriesPage() {
   const { slug } = useParams()
-  useDocumentTitle(slug ? undefined : 'Categories')
+  useDocumentTitle(slug ? undefined : TITLES['/categories']) // a category's own page sets its title (ExplorePage)
   const { data } = useQuery('apps:list:all', () => appsService.list())
   const grid = useRef<HTMLDivElement>(null)
   useStaggerReveal(grid, '[data-reveal]', [slug])

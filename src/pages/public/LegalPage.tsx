@@ -9,7 +9,7 @@ import NotFoundPage from './NotFoundPage'
 /** /privacy, /terms, /disclosure, /contact and /how-we-review, from src/data/legal.ts. The server renders the same text (server/seo.ts). */
 export default function LegalPage() {
   const page = legalPages[useLocation().pathname.replace(/\/+$/, '')]
-  useDocumentTitle(page?.h1)
+  useDocumentTitle(page?.title)
   if (!page) return <NotFoundPage />
   return (
     <PageTransition>

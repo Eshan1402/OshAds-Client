@@ -2,6 +2,7 @@ import { Cpu, Flame, Gamepad2, Globe2, Newspaper, ShieldCheck, Smartphone, Trend
 import { Link, useSearchParams } from 'react-router-dom'
 import { blogCategories, isBlogPost, postCategories, posts, readMinutes, type Post, type PostCategory } from '@/data/posts'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
 import { track } from '@/lib/track'
 import { cn } from '@/utils/cn'
@@ -31,7 +32,7 @@ function PostCard({ post }: { post: Post }) {
 }
 
 export default function BlogPage() {
-  useDocumentTitle('Blog')
+  useDocumentTitle(TITLES['/blog'])
   const [params, setParams] = useSearchParams()
   const category = params.get('category')
   const active = filters.some((c) => c.slug === category) ? (category as PostCategory) : null
