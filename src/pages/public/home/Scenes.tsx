@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { REWARD_COINS } from '@/data/apps'
+import { REWARD_COINS, REWARD_DISCLOSURE } from '@/data/apps'
 import { categoryBySlug } from '@/data/categories'
 import { useQuery } from '@/hooks/useQuery'
 import { gsap, reduceMotion, ScrollTrigger, useGSAP } from '@/lib/scroll'
@@ -82,7 +82,7 @@ export function LiveIndex() {
                   <p className="serif mt-2 text-[32px] text-fg animate-fade-up [animation-delay:140ms]">{app.name}</p>
                   <p className="mt-4 line-clamp-3 text-[15px] leading-relaxed text-muted animate-fade-up [animation-delay:200ms]">{app.tagline}</p>
                   <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-5 animate-fade-up [animation-delay:260ms]">
-                    <span className="text-[13px] font-medium text-accent">{app.reward ? `${app.reward} on install` : 'Official store link'}</span>
+                    <span className="text-[13px] font-medium text-accent">{app.reward ? `${app.reward} on install` : 'Official store link'}{app.reward && <span className="mt-0.5 block text-[11px] font-normal text-subtle">{REWARD_DISCLOSURE}</span>}</span>
                     <Cta to={`/app/${app.slug}`} variant="outline">View app</Cta>
                   </div>
                 </div>
@@ -107,7 +107,7 @@ const STEP_TONES = ['bg-surface ring-1 ring-line', 'bg-surface-2', 'ink']
 export function StepsStack() {
   return (
     <Section labelledBy="how-title">
-      <Heading id="how-title" eyebrow="How it works" title={<>Three steps, <em className="italic text-accent">no surprises.</em></>} lead="OshAds is free for you. App makers pay us to be listed, and every app is checked first." />
+      <Heading id="how-title" eyebrow="How it works" title={<>Three steps, <em className="italic text-accent">no surprises.</em></>} lead={<>OshAds is free for you. App makers pay us for listings and installs. Every listing is checked against our <Link to="/how-we-review" className="font-medium text-accent-text underline underline-offset-2">4 checks</Link> first.</>} />
       <ol className="grid gap-4 lg:grid-cols-3">
         {STEPS.map(([title, body], i) => (
           <li key={title} data-reveal style={{ transitionDelay: `${i * 90}ms` }} className={cn('flex flex-col gap-8 rounded-[28px] p-7 sm:p-8', STEP_TONES[i])}>
@@ -136,7 +136,7 @@ export function RewardsScene() {
             Install the apps you want. <em className="italic text-accent">Get coins for it.</em>
           </h2>
           <p className="max-w-[46ch] text-[17px] leading-relaxed text-muted">
-            Apps marked with a reward add {REWARD_COINS} Osh coins to your wallet once the install is confirmed. No account needed; the wallet lives in this browser.
+            Apps marked with a reward add {REWARD_COINS} Osh coins to your wallet once the install is confirmed. No account needed; the wallet lives in this browser. {REWARD_DISCLOSURE}
           </p>
           <ArrowLink to="/rewards">Open your wallet</ArrowLink>
         </div>

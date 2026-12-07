@@ -116,3 +116,10 @@ test('published() hides unconfirmed blocks and the headings they leave empty', (
   assert.equal(published('## A\n\nKeep.\n\n## B\n\n{{TO CONFIRM: x}}\n\n- one\n- two {{TO CONFIRM}}\n\n## C\n\n{{TO CONFIRM}}'), '## A\n\nKeep.\n\n## B\n\n- one')
   assert.equal(published('## A\n\n{{x}}\n\n## B\n\nKeep.'), '## B\n\nKeep.')
 })
+
+test('paid listings carry the Sponsored label and the reward and install disclosures in the server HTML', () => {
+  const paid = { ...app, promoted: true, reward: '20 Osh coins' }
+  const html = renderPage(shell, pageFor(`/app/${app.slug}`, [paid]))
+  for (const text of ['Sponsored', 'The app maker pays OshAds for confirmed installs.', 'OshAds may be paid when you install this app.', 'href="/disclosure"']) assert.ok(html.includes(text), text)
+  assert.ok(renderPage(shell, pageFor('/', [paid])).includes('App makers pay us for listings and installs.'))
+})

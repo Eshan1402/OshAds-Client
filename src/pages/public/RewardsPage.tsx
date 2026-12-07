@@ -1,6 +1,6 @@
 import { Coins, Gift, Hourglass, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { REWARD_COINS } from '@/data/apps'
+import { REWARD_COINS, REWARD_DISCLOSURE } from '@/data/apps'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useQuery } from '@/hooks/useQuery'
 import { appsService } from '@/services/appsService'
@@ -35,7 +35,7 @@ export default function RewardsPage() {
               Earn coins on the apps <Accent invert>you install.</Accent>
             </h1>
             <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">
-              {REWARD_COINS} Osh coins for each reward app you install through OshAds. One reward per app, and no sign-up needed.
+              {REWARD_COINS} Osh coins for each reward app you install through OshAds. One reward per app, and no sign-up needed. {REWARD_DISCLOSURE}
             </p>
             <ol className="mt-10 grid max-w-lg gap-5 sm:grid-cols-3">
               {['Pick a reward app', 'Install from its store', 'Coins land once confirmed'].map((t, i) => (

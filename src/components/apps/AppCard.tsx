@@ -2,6 +2,7 @@ import { useImpression } from '@/hooks/useImpression'
 import { ArrowUpRight, Download, Gift } from 'lucide-react'
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
+import { REWARD_DISCLOSURE, SPONSORED_NOTE } from '@/data/apps'
 import { categoryBySlug } from '@/data/categories'
 import type { MobileApp, Platform } from '@/types'
 import { cn } from '@/utils/cn'
@@ -56,7 +57,10 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
           <RatingPill value={app.rating} />
         </div>
         <h3 className="serif mt-7 truncate text-[28px] text-fg">{app.name}</h3>
-        <p className="kicker-muted mt-1.5 truncate !text-[11px]">{cat.name}</p>
+        <p className="kicker-muted mt-1.5 truncate !text-[11px]">
+          {cat.name}
+          {app.promoted && <span title={SPONSORED_NOTE}> · Sponsored</span>}
+        </p>
         <p className="mb-5 mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{app.tagline}</p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-4">
           {app.reward ? (
@@ -74,6 +78,7 @@ export const AppCard = memo(function AppCard({ app, className }: { app: MobileAp
             <ArrowUpRight className="size-4" />
           </span>
         </div>
+        {app.reward && <p className="mt-2 text-[11px] leading-snug text-subtle">{REWARD_DISCLOSURE}</p>}
       </Link>
     </div>
   )

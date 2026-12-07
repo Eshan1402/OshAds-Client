@@ -7,7 +7,7 @@ import { useToast } from '@/context/ToastContext'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { recordAppView } from '@/hooks/useRecentlyViewed'
 import { track } from '@/lib/track'
-import { AGE_GATED, AGE_KEY, COST_UNVERIFIED, REWARD_COINS } from '@/data/apps'
+import { AGE_GATED, AGE_KEY, COST_UNVERIFIED, INSTALL_DISCLOSURE, REWARD_COINS, REWARD_DISCLOSURE, SPONSORED_NOTE } from '@/data/apps'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { useQuery } from '@/hooks/useQuery'
 import { ApiError } from '@/services/api'
@@ -168,7 +168,7 @@ export default function AppDetailPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-muted">{cat.name}</span>
                     {app.badge && <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-text">{app.badge}</span>}
-                    <span className="rounded-full border border-line px-3 py-1 text-xs font-medium text-subtle">Sponsored</span>
+                    {app.promoted && <Link to="/disclosure" aria-label={`${SPONSORED_NOTE} How we make money`} title={SPONSORED_NOTE} className="rounded-full border border-line px-3 py-1 text-xs font-medium text-subtle hover:text-fg">Sponsored</Link>}
                   </div>
                   <h1 className="mt-4 text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] text-fg sm:text-[54px]">{app.name}</h1>
                   <p className="mt-3 text-lg text-muted">{app.tagline}</p>
@@ -193,7 +193,7 @@ export default function AppDetailPage() {
               {app.reward && (
                 <div className="mt-4 flex items-start gap-3 rounded-2xl bg-accent-soft p-4 text-sm text-fg">
                   <Gift className="mt-0.5 size-5 shrink-0 text-accent-text" aria-hidden />
-                  <span><span className="font-semibold">Earn {app.reward}</span> when you install through OshAds. They reach your <Link to="/rewards" className="font-medium text-accent-text underline-offset-2 hover:underline">wallet</Link> once the install is confirmed.</span>
+                  <span><span className="font-semibold">Earn {app.reward}</span> when you install through OshAds. They reach your <Link to="/rewards" className="font-medium text-accent-text underline-offset-2 hover:underline">wallet</Link> once the install is confirmed. {REWARD_DISCLOSURE}</span>
                 </div>
               )}
               <div className="mt-5">
@@ -201,6 +201,9 @@ export default function AppDetailPage() {
               </div>
               <p className="mt-4 flex items-center gap-2 text-xs text-subtle">
                 <ShieldCheck className="size-4 shrink-0 text-success" aria-hidden /> {hasStore(app) ? ['Free to download', 'Opens the official store listing', app.size].filter(Boolean).join(' · ') : 'Opens the official website'}
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-subtle">
+                {INSTALL_DISCLOSURE} <Link to="/disclosure" className="font-medium text-accent-text underline-offset-2 hover:underline">How we make money</Link>
               </p>
             </Panel>
           </div>

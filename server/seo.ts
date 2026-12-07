@@ -7,7 +7,7 @@ import { categories, categoryBySlug } from '../src/data/categories'
 import { isBlogPost, posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
 import { gameById, games, type GameInfo } from '../src/data/games'
-import { COST_UNVERIFIED } from '../src/data/apps'
+import { COST_UNVERIFIED, INSTALL_DISCLOSURE, REWARD_DISCLOSURE } from '../src/data/apps'
 import { footerColumns, legalLinks } from '../src/data/footer'
 import { ADDRESS, COMPANY, legalPages, published } from '../src/data/legal'
 import type { MobileApp } from '../src/types'
@@ -117,7 +117,7 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
         'Find an app marked with a reward and open it from OshAds.',
         'Install it from its official store. Your coins show as waiting until the install is confirmed.',
         'Swap your coins for coupons. Your balance is kept until then.',
-      ].map(esc))}<p>${esc('Your wallet is saved in this browser. Clearing site data or switching device starts a new wallet.')}</p><h2>Apps with rewards</h2>${list(apps.filter((a) => a.reward).slice(0, 30).map(appItem))}`,
+      ].map(esc))}<p>${esc(REWARD_DISCLOSURE)}</p><p>${esc('Your wallet is saved in this browser. Clearing site data or switching device starts a new wallet.')}</p><h2>Apps with rewards</h2>${list(apps.filter((a) => a.reward).slice(0, 30).map(appItem))}`,
   },
   '/search': { title: `Search apps · ${NAME}`, h1: 'Search apps', description: DEFAULT_DESC, noindex: true },
   '/login': { title: `Sign in · ${NAME}`, h1: 'Sign in', description: DEFAULT_DESC, noindex: true },
@@ -136,7 +136,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       title: `${NAME} — Discover apps worth installing`,
       h1: 'Discover apps worth installing',
       description: DEFAULT_DESC,
-      body: `<p>${esc(DEFAULT_DESC)}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(posts.filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
+      body: `<p>${esc(DEFAULT_DESC)}</p><p>${esc('OshAds is free for you. App makers pay us for listings and installs. Every listing is checked against our')} ${link('/how-we-review', '4 checks')} first. ${link('/disclosure', 'How we make money')}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(posts.filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
       jsonLd: [
         { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/favicon.svg`, slogan: 'Driven by results' },
         { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
@@ -194,7 +194,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       h1: app.name,
       description: clip(`${app.name}: ${app.tagline}. ${app.description}`),
       image: app.iconImage && !app.iconImage.startsWith('data:') ? new URL(app.iconImage, SITE).href : undefined,
-      body: `<p>${esc(app.tagline)}</p><p>${esc(app.description)}</p>${extra}<p>${link(`/categories/${app.category}`, `More ${cat?.name ?? ''} apps`)}</p>${related.length ? `<h2>Similar apps</h2>${list(related.map(appItem))}` : ''}`,
+      body: `<p>${esc(app.tagline)}</p>${app.promoted ? '<p>Sponsored</p>' : ''}${app.reward ? `<p>${esc(`Earn ${app.reward} when you install through OshAds. ${REWARD_DISCLOSURE}`)}</p>` : ''}<p>${esc(INSTALL_DISCLOSURE)} ${link('/disclosure', 'How we make money')}</p><p>${esc(app.description)}</p>${extra}<p>${link(`/categories/${app.category}`, `More ${cat?.name ?? ''} apps`)}</p>${related.length ? `<h2>Similar apps</h2>${list(related.map(appItem))}` : ''}`,
       jsonLd: [crumbs([['Home', '/'], [cat?.name ?? 'Apps', `/categories/${app.category}`], [app.name, path]])],
     }
   }
