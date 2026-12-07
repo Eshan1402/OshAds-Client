@@ -18,6 +18,7 @@ import { AppCard } from '@/components/apps/AppCard'
 import { ScreenshotGallery } from '@/components/apps/ScreenshotGallery'
 import { AppIcon } from '@/components/ui/AppIcon'
 import { Button, ButtonLink } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
 import { DynamicIcon } from '@/components/ui/DynamicIcon'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { Stars } from '@/components/ui/Rating'
@@ -101,6 +102,9 @@ export default function AppDetailPage() {
   const similar = useQuery(app ? `apps:similar:${app.id}` : null, () => appsService.similar(app!.id, 4))
   const { go, pending } = useDownload(app)
   const [adult, setAdult] = useLocalStorage(AGE_KEY, false)
+  // The listing is open to everyone; adult-only apps ask for an 18+ confirmation at the install click (SEO audit T2).
+  const [ageAsk, setAgeAsk] = useState<{ store?: Platform } | null>(null)
+  const install = (store?: Platform) => (app && AGE_GATED.includes(app.category) && !adult ? setAgeAsk({ store }) : go(store))
   useDocumentTitle(app?.name)
   useEffect(() => {
     if (!app) return
@@ -124,27 +128,6 @@ export default function AppDetailPage() {
     return <ErrorState error={error} onRetry={refetch} className="container-page py-20" />
   }
   if (!app) return <DetailSkeleton />
-  if (AGE_GATED.includes(app.category) && !adult) {
-    return (
-      <Container className="grid place-items-center py-24 sm:py-32">
-        <Panel className="w-full max-w-lg" inner="p-10 text-center">
-          <AppIcon app={app} size="lg" className="mx-auto" />
-          <h1 className="mt-6 text-[30px] font-semibold tracking-[-0.03em] text-fg">{app.name}</h1>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium text-muted">
-            <ShieldCheck className="size-4 text-accent-text" aria-hidden /> Listed for adults only
-          </p>
-          <p className="mx-auto mt-5 max-w-[40ch] text-muted">
-            {app.name} is a {categoryBySlug[app.category].name.toLowerCase()} app. Please confirm you are 18 or older to see it.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink to="/explore" variant="outline" size="lg" className="rounded-full">No, take me back</ButtonLink>
-            <Button size="lg" className="rounded-full" onClick={() => setAdult(true)}>Yes, I&apos;m 18 or older</Button>
-          </div>
-        </Panel>
-      </Container>
-    )
-  }
-
   const cat = categoryBySlug[app.category]
   const ratingBars = app.ratingDistribution
 
@@ -214,7 +197,7 @@ export default function AppDetailPage() {
                 </div>
               )}
               <div className="mt-5">
-                <StoreButtons app={app} pending={pending} onDownload={go} />
+                <StoreButtons app={app} pending={pending} onDownload={install} />
               </div>
               <p className="mt-4 flex items-center gap-2 text-xs text-subtle">
                 <ShieldCheck className="size-4 shrink-0 text-success" aria-hidden /> {hasStore(app) ? ['Free to download', 'Opens the official store listing', app.size].filter(Boolean).join(' · ') : 'Opens the official website'}
@@ -363,12 +346,35 @@ export default function AppDetailPage() {
             <p className="truncate text-sm font-semibold text-fg">{app.name}</p>
             <p className="num truncate text-xs text-subtle">{[app.rating > 0 && `★ ${app.rating.toFixed(1)}`, app.downloads > 0 && formatDownloads(app.downloads), app.website && new URL(app.website).hostname.replace(/^www\./, '')].filter(Boolean).join(' · ')}</p>
           </div>
-          <Button size="md" className="rounded-full px-5" loading={!!pending} onClick={() => go(hasStore(app) ? (app.platforms.includes(detectPlatform()) ? detectPlatform() : app.platforms[0]) : undefined)} leftIcon={hasStore(app) ? <Download className="size-4" /> : <ExternalLink className="size-4" />}>
+          <Button size="md" className="rounded-full px-5" loading={!!pending} onClick={() => install(hasStore(app) ? (app.platforms.includes(detectPlatform()) ? detectPlatform() : app.platforms[0]) : undefined)} leftIcon={hasStore(app) ? <Download className="size-4" /> : <ExternalLink className="size-4" />}>
             {hasStore(app) ? 'Get' : 'Visit'}
           </Button>
         </div>
       </div>
       <div className="h-20 lg:hidden" />
+      <Modal
+        open={!!ageAsk}
+        onClose={() => setAgeAsk(null)}
+        size="sm"
+        title="Confirm your age"
+        description="This app is for adults. Confirm you are 18 or older to continue to the official store."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAgeAsk(null)}>Cancel</Button>
+            <Button
+              data-autofocus
+              onClick={() => {
+                // Still inside the click, so the store opens in a new tab without a popup block.
+                setAdult(true)
+                setAgeAsk(null)
+                go(ageAsk?.store)
+              }}
+            >
+              I&apos;m 18 or older
+            </Button>
+          </>
+        }
+      />
     </PageTransition>
   )
 }
