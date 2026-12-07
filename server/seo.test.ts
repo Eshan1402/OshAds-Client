@@ -136,3 +136,10 @@ test('sitemap: valid namespace, each URL once, real dates only, no empty categor
   assert.match(xml, /\/games<\/loc><\/url>/) // hubs carry no build-date lastmod
   assert.match(xml, new RegExp(`/app/${loan.slug}</loc><lastmod>${loan.updatedAt.slice(0, 10)}</lastmod>`))
 })
+
+test('a category with no apps and no guide is noindex in the server HTML and never says "0 apps"', () => {
+  const food = renderPage(shell, pageFor('/categories/food', apps.filter((a) => a.category !== 'food')))
+  assert.match(food, /<meta name="robots" content="noindex, follow"/)
+  assert.doesNotMatch(food, /content="0 /)
+  assert.doesNotMatch(renderPage(shell, pageFor('/categories/loans', apps)), /noindex/)
+})

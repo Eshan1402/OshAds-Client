@@ -19,6 +19,13 @@ const DEFAULT_DESC = 'OshAds is a free guide to mobile apps: plain-language list
 /** Permanent redirects for retired URLs (SEO audit T7). server/index.ts answers them with a 301. */
 export const REDIRECTS: Record<string, string> = { '/app/chinmay-personal-loan-app': '/app/chinmay' }
 
+/** Proposed descriptions from seo-handoff/fixes/04-titles-and-descriptions.csv; cells marked TO CONFIRM are left out. */
+const DESCRIPTIONS: Record<string, string> = {
+  '/': 'OshAds lists loan apps with links to official stores and explains how to spot scams. Installs of some apps earn Osh coins (paid by app makers).',
+  '/app/navi': "Navi listed on OshAds for India. Check the lender's own Key Facts Statement for APR and fees. OshAds may earn a reward for installs.",
+  '/app/prefr': "Prefr listed on OshAds for India. Check the lender's Key Facts Statement for APR and fees. OshAds may earn a reward for installs.",
+}
+
 type Page = { status: number; title: string; description: string; path: string; h1: string; body: string; jsonLd: object[]; noindex?: boolean; image?: string }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -138,7 +145,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       ...base,
       title: `${NAME} — Discover apps worth installing`,
       h1: 'Discover apps worth installing',
-      description: DEFAULT_DESC,
+      description: DESCRIPTIONS['/'],
       body: `<p>${esc(DEFAULT_DESC)}</p><p>${esc('OshAds is free for you. App makers pay us for listings and installs. Every listing is checked against our')} ${link('/how-we-review', '4 checks')} first. ${link('/disclosure', 'How we make money')}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(posts.filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
       jsonLd: [
         { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/favicon.svg`, slogan: 'Driven by results' },
@@ -176,7 +183,8 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       ...base,
       title: `${cat.name} apps · ${NAME}`,
       h1: `${cat.name} apps`,
-      description: clip(`${inCat.length} ${cat.name.toLowerCase()} apps on OshAds. ${cat.description}`),
+      description: clip(inCat.length ? `${inCat.length} ${cat.name.toLowerCase()} apps on OshAds. ${cat.description}` : cat.description),
+      noindex: emptyCategory(cat.slug, live),
       body: `<p>${esc(cat.description)}</p>${list(inCat.map(appItem))}${categoryGuides[cat.slug] ? markdown(categoryGuides[cat.slug]!) : ''}`,
       jsonLd: [crumbs([['Home', '/'], ['Categories', '/categories'], [cat.name, path]])],
     }
@@ -195,7 +203,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       ...base,
       title: `${app.name} — ${cat?.name ?? 'App'} · ${NAME}`,
       h1: app.name,
-      description: clip(`${app.name}: ${app.tagline}. ${app.description}`),
+      description: DESCRIPTIONS[path] ?? clip(`${app.name}: ${app.tagline}. ${app.description}`),
       image: app.iconImage && !app.iconImage.startsWith('data:') ? new URL(app.iconImage, SITE).href : undefined,
       body: `<p>${esc(app.tagline)}</p>${app.promoted ? '<p>Sponsored</p>' : ''}${app.reward ? `<p>${esc(`Earn ${app.reward} when you install through OshAds. ${REWARD_DISCLOSURE}`)}</p>` : ''}<p>${esc(INSTALL_DISCLOSURE)} ${link('/disclosure', 'How we make money')}</p><p>${esc(app.description)}</p>${extra}<p>${link(`/categories/${app.category}`, `More ${cat?.name ?? ''} apps`)}</p>${related.length ? `<h2>Similar apps</h2>${list(related.map(appItem))}` : ''}`,
       jsonLd: [crumbs([['Home', '/'], [cat?.name ?? 'Apps', `/categories/${app.category}`], [app.name, path]])],
