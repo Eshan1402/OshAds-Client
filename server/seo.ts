@@ -7,6 +7,7 @@ import { categories, categoryBySlug } from '../src/data/categories'
 import { isBlogPost, posts } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
 import { gameById, games, type GameInfo } from '../src/data/games'
+import { COST_UNVERIFIED } from '../src/data/apps'
 import type { MobileApp } from '../src/types'
 
 const SITE = (process.env.SITE_URL ?? 'https://click.oshads.com').replace(/\/$/, '')
@@ -169,6 +170,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
     if (!app) return notFound
     const cat = categoryBySlug[app.category]
     const extra = [
+      app.category === 'loans' ? `<h2>What it costs</h2><p>${esc(COST_UNVERIFIED)}</p>` : '',
       app.benefits.length ? `<h2>Why people use it</h2>${list(app.benefits.map(esc))}` : '',
       app.features.length ? `<h2>Key features</h2>${list(app.features.map((f) => esc(`${f.title}: ${f.description}`)))}` : '',
     ].join('')

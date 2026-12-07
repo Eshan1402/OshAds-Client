@@ -11,6 +11,8 @@ const ADULT: CategorySlug[] = ['loans', 'betting', 'trading', 'crypto']
 /** Listings that ask visitors to confirm they're 18+ before showing details or opening the app. */
 export const AGE_GATED: CategorySlug[] = ['betting', 'loans']
 export const AGE_KEY = 'osh:age18'
+/** Shown on loan listings until OshAds has checked the lender's Key Facts Statement (SEO audit T1). */
+export const COST_UNVERIFIED = 'Cost: not yet verified by OshAds. Before you borrow, ask the app for its Key Facts Statement. It must show the APR (the full yearly cost, including fees).'
 // Plain risk lines, shown as part of the listing text — accurate labelling, not an age gate.
 const NOTICE: Partial<Record<CategorySlug, string>> = {
   loans: 'Check eligibility, interest rates, fees and repayment terms on the official website before you apply.',

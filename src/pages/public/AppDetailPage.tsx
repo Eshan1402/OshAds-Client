@@ -7,7 +7,7 @@ import { useToast } from '@/context/ToastContext'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { recordAppView } from '@/hooks/useRecentlyViewed'
 import { track } from '@/lib/track'
-import { AGE_GATED, AGE_KEY, REWARD_COINS } from '@/data/apps'
+import { AGE_GATED, AGE_KEY, COST_UNVERIFIED, REWARD_COINS } from '@/data/apps'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { useQuery } from '@/hooks/useQuery'
 import { ApiError } from '@/services/api'
@@ -239,6 +239,15 @@ export default function AppDetailPage() {
               )}
             </section>
           </Reveal>
+
+          {app.category === 'loans' && (
+            <section aria-labelledby="cost-title">
+              <h2 id="cost-title" className="text-[28px] font-semibold tracking-[-0.03em] text-fg">What it costs</h2>
+              <p className="mt-4 flex max-w-[68ch] items-start gap-3 rounded-2xl border border-line bg-surface p-5 text-[15px] leading-relaxed text-fg">
+                <Info className="mt-0.5 size-5 shrink-0 text-accent-text" aria-hidden /> {COST_UNVERIFIED}
+              </p>
+            </section>
+          )}
 
           {(app.benefits.length > 0 || app.ratingCount > 0) && (
             <Reveal>
