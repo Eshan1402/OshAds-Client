@@ -143,3 +143,11 @@ test('a category with no apps and no guide is noindex in the server HTML and nev
   assert.doesNotMatch(food, /content="0 /)
   assert.doesNotMatch(renderPage(shell, pageFor('/categories/loans', apps)), /noindex/)
 })
+
+test('server-rendered pages keep their text exactly, even with $ signs, and carry the data the browser hydrates with', () => {
+  const html = renderPage('<html lang="en"><head><title>x</title><meta name="description" content="x" /></head><body><div id="root"></div></body></html>', pageFor('/about', apps), { html: "<h1>About $& $' $1</h1>", queries: [['k', { data: '</script>' }]] })
+  assert.ok(html.includes("<h1>About $& $' $1</h1>"))
+  assert.ok(html.includes('<html lang="en" class="site">'))
+  assert.ok(!html.includes('crawl-copy'))
+  assert.ok(html.includes('window.__OSH_QUERIES__=[["k",{"data":"\\u003c/script>"}]]'))
+})

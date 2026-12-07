@@ -9,3 +9,4 @@ dist
 audit
 growth/.data
 server/.data
+dist-ssr

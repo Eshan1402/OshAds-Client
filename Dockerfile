@@ -21,6 +21,7 @@ COPY server ./server
 COPY src ./src
 COPY scripts ./scripts
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/dist-ssr ./dist-ssr
 
 ENV PORT=8788
 EXPOSE 8788

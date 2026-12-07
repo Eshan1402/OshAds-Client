@@ -107,6 +107,7 @@ export function SearchOverlay() {
   const data = results.data
   const empty = debounced && data && !data.apps.length && !data.categories.length
 
+  if (typeof document === 'undefined') return null // overlays open only in the browser; none in server-rendered HTML
   return createPortal(
     <AnimatePresence>
       {open && (

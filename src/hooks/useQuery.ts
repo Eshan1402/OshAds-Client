@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { use, useCallback, useEffect, useReducer, useRef } from 'react'
 import { queryClient } from '@/services/queryClient'
 
 export interface QueryResult<T> {
@@ -39,6 +39,10 @@ export function useQuery<T>(
   const refetch = useCallback(() => {
     if (key) queryClient.fetch(key, fetcherRef.current, true).catch(() => {})
   }, [key])
+
+  // On the server, wait for the data so the page renders complete; the browser receives it with the page (src/entry-server.tsx).
+  // Called on every server render with the same promise per key: use() matches promises by call order.
+  if (key && typeof window === 'undefined') use(queryClient.settled(key, fetcher))
 
   const entry = key ? queryClient.get<T>(key) : undefined
   const last = useRef<T | undefined>(undefined)

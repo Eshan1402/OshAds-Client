@@ -28,6 +28,7 @@ const useSignOutOpen = () =>
       return () => subs.delete(cb)
     },
     () => open,
+    () => false, // closed in server-rendered HTML
   )
 
 /** Confirmation dialog — mounted once per layout. Signing out is reversible but loses unsaved work, so we confirm. */

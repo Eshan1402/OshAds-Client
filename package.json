@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "PORT=8788 npm run server & vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "audit": "node scripts/audit.mjs",

@@ -37,6 +37,13 @@ async function errorFrom(res: Response, fallback: string) {
 // Set when the last load failed, so the next request retries instead of serving an empty catalogue.
 let failedScope: 'staff' | 'public' | null = null
 
+/** Fills the local copy without a request: the server renders pages from its own catalogue (src/entry-server.tsx). */
+export function primeDb(data: Partial<Db>) {
+  Object.assign(db, { apps: [], campaigns: [], clients: [], notifications: [], reports: [] }, data)
+  ready = Promise.resolve()
+  markLoaded()
+}
+
 /** (Re)loads the local copy: 'staff' needs a valid session cookie, 'public' works for anyone. */
 export function loadDb(scope: 'staff' | 'public') {
   const load = (async () => {
@@ -56,7 +63,7 @@ export async function request<T>(resolver: () => T | undefined | null, opts: { l
   await ready
   if (failedScope) await loadDb(failedScope) // throws the server error if it is still down
   if (opts.latency) await new Promise((r) => setTimeout(r, opts.latency![0]))
-  if (!navigator.onLine) throw new ApiError('You appear to be offline. Check your connection and try again.', 0)
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new ApiError('You appear to be offline. Check your connection and try again.', 0)
   const result = resolver()
   if (result === undefined || result === null) throw new ApiError('Not found', 404)
   return structuredClone(result) as T

@@ -15,7 +15,7 @@ const Ctx = createContext<ThemeCtx | null>(null)
 const KEY = 'adwin:theme'
 
 function systemDark() {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

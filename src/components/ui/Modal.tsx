@@ -61,6 +61,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   useFocusTrap(open, ref, onClose)
   const width = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' }[size]
 
+  if (typeof document === 'undefined') return null // overlays open only in the browser; none in server-rendered HTML
   return createPortal(
     <AnimatePresence>
       {open && (

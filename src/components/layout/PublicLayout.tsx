@@ -14,6 +14,12 @@ import { PublicNav } from './PublicNav'
 import { ScrollToTop } from './ScrollToTop'
 import { CookieConsent } from './CookieConsent'
 
+/** Starts the scroll fade-ups once the page inside the Suspense boundary has hydrated, never on server HTML React hasn't claimed yet. */
+function StartReveal() {
+  useEffect(() => startReveal(), [])
+  return null
+}
+
 export function PublicLayout() {
   const { pathname } = useLocation()
   useForcedTheme('light') // the public site has its own theme (html.site); the dashboard keeps the user's
@@ -21,13 +27,11 @@ export function PublicLayout() {
   useEffect(() => {
     document.documentElement.classList.add('site')
     const stopScroll = startSmoothScroll()
-    const stopReveal = startReveal()
     // Reading progress: a 2px line that fills as the page scrolls.
     const progress = gsap.to(bar.current, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } })
     return () => {
       progress.scrollTrigger?.kill()
       progress.kill()
-      stopReveal()
       stopScroll()
       document.documentElement.classList.remove('site')
     }
@@ -61,6 +65,7 @@ export function PublicLayout() {
       <main id="main" className="flex-1">
         <Suspense fallback={<PageLoader />}>
           <Outlet />
+          <StartReveal />
         </Suspense>
       </main>
       <PublicFooter />

@@ -1,5 +1,6 @@
 import { Blocks, Brain, CircleDot, FlaskConical, Maximize2, Minimize2, Play, Search, Volume2, VolumeX, Wheat, Worm } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useHydrated } from '@/hooks/useHydrated'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { cn } from '@/utils/cn'
 import { track } from '@/lib/track'
@@ -51,6 +52,7 @@ export function GamesSection({ initial, onPick, as: Title = 'h2' }: { initial?: 
   const [full, setFull] = useState(false)
   const [, rerender] = useState(0) // best scores are read on render; refresh them when a game ends
   const screen = useRef<HTMLDivElement>(null)
+  const hydrated = useHydrated() // best scores and full screen exist only in the browser
 
   useEffect(() => {
     const on = () => setFull(document.fullscreenElement === screen.current)
@@ -90,7 +92,7 @@ export function GamesSection({ initial, onPick, as: Title = 'h2' }: { initial?: 
           <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 scrollbar-none sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0" role="tablist" aria-label="Games">
             {GAMES.map((g) => {
               const on = g.id === game.id
-              const best = bestOf(g)
+              const best = hydrated ? bestOf(g) : null
               return (
                 <button
                   key={g.id}
@@ -124,7 +126,7 @@ export function GamesSection({ initial, onPick, as: Title = 'h2' }: { initial?: 
               <button type="button" onClick={() => setMuted(!muted)} className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg" aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
                 {muted ? <VolumeX className="size-[18px]" /> : <Volume2 className="size-[18px]" />}
               </button>
-              {document.fullscreenEnabled && (
+              {hydrated && document.fullscreenEnabled && (
                 <button type="button" onClick={toggleFull} className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg" aria-label={full ? 'Exit full screen' : 'Full screen'}>
                   {full ? <Minimize2 className="size-[18px]" /> : <Maximize2 className="size-[18px]" />}
                 </button>

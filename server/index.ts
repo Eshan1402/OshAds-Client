@@ -23,6 +23,7 @@
  * Run: npm run server   (reads .env.local; see .env.example)
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
@@ -44,6 +45,10 @@ const STATS_TOKEN = process.env.STATS_TOKEN ?? ''
 const POSTBACK_KEY = process.env.POSTBACK_KEY ?? ''
 const TRUST_PROXY = process.env.TRUST_PROXY === '1' // only behind a reverse proxy that sets X-Forwarded-For
 const DIST = resolve(process.env.DIST_DIR ?? 'dist')
+// Server rendering of public pages (src/entry-server.tsx, built by `npm run build`). Without it, pages fall back to the crawl copy.
+type Ssr = { render(path: string, data: unknown): Promise<{ html: string; queries: unknown }> }
+const SSR_ENTRY = resolve(process.env.SSR_DIR ?? 'dist-ssr', 'entry-server.js')
+const ssr: Ssr | null = existsSync(SSR_ENTRY) ? await import(pathToFileURL(SSR_ENTRY).href) : null
 
 const WRITE_PERMISSION: Record<Kind, Permission> = {
   apps: 'apps:write',
@@ -476,8 +481,8 @@ const TYPES: Record<string, string> = {
   '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2',
 }
 
-/** Serves built files as they are; every page URL gets index.html filled in for that page (see server/seo.ts). */
-function staticFile(res: ServerResponse, pathname: string) {
+/** Serves built files as they are; every page URL gets index.html filled in for that page (see server/seo.ts), server-rendered where possible. */
+async function staticFile(res: ServerResponse, pathname: string, search = '') {
   const safe = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '')
   const file = join(DIST, safe)
   const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }
@@ -487,9 +492,18 @@ function staticFile(res: ServerResponse, pathname: string) {
   }
   const index = join(DIST, 'index.html')
   if (!existsSync(index)) return send(res, 404, { error: 'Site not built. Run npm run build.' })
-  const page = pageFor(safe, listed())
+  const apps = listed()
+  const page = pageFor(safe, apps)
+  let app: Awaited<ReturnType<Ssr['render']>> | undefined
+  if (ssr && !/^\/(dashboard|login)(\/|$)/.test(safe)) {
+    try {
+      app = await ssr.render(safe + search, { apps, clients: allDocs<Client>('clients').map((c) => ({ id: c.id, name: c.name })) })
+    } catch (e) {
+      console.error(`Server render failed for ${safe}; sending the crawl copy instead.`, e)
+    }
+  }
   res.writeHead(page.status, { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
-  res.end(renderPage(readFileSync(index, 'utf8'), page))
+  res.end(renderPage(readFileSync(index, 'utf8'), page, app))
 }
 
 seedDocs()
@@ -515,7 +529,7 @@ createServer(async (req, res) => {
       res.writeHead(301, { Location: moved + url.search, 'Cache-Control': 'public, max-age=86400' })
       return res.end()
     }
-    staticFile(res, url.pathname)
+    await staticFile(res, url.pathname, url.search)
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.message })
     console.error(e)

@@ -2,6 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 
 const KEY = 'adwin:recently-viewed'
 const MAX = 8
+const NONE: string[] = [] // stable server snapshot
 const listeners = new Set<() => void>()
 let cache: string[] | null = null
 
@@ -37,7 +38,7 @@ export function useRecentlyViewed() {
       return () => listeners.delete(cb)
     },
     read,
-    () => [],
+    () => NONE,
   )
   const clear = useCallback(() => write([]), [])
   return { ids, clear }

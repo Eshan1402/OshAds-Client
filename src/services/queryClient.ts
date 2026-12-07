@@ -1,4 +1,7 @@
+import { ApiError } from './api'
+
 type Listener = () => void
+export type Dehydrated = Array<[string, { data?: unknown; error?: { message: string; status?: number } }]>
 
 interface Entry<T = unknown> {
   data?: T
@@ -11,6 +14,7 @@ interface Entry<T = unknown> {
 /** Minimal query cache: dedupes requests, shares results, supports invalidation. */
 class QueryClient {
   private entries = new Map<string, Entry>()
+  private settledByKey = new Map<string, Promise<void>>()
   private listeners = new Map<string, Set<Listener>>()
 
   get<T>(key: string) {
@@ -53,6 +57,29 @@ class QueryClient {
         this.emit(key)
       }
     }
+  }
+
+  /** Settled results, sent with a server-rendered page so the browser's first render matches it (src/entry-server.tsx). */
+  dehydrate(): Dehydrated {
+    return [...this.entries]
+      .filter(([, e]) => !e.promise && (e.data !== undefined || e.error))
+      .map(([key, e]) => [key, e.error ? { error: { message: e.error.message, status: (e.error as ApiError).status } } : { data: e.data }])
+  }
+
+  hydrate(list: Dehydrated) {
+    for (const [key, v] of list) this.entries.set(key, { data: v.data, error: v.error && new ApiError(v.error.message, v.error.status), updatedAt: Date.now(), stale: false })
+  }
+
+  /** Server rendering: one promise per key that settles (never rejects) when the key has data or an error. Stable, so React's use() can replay it. */
+  settled<T>(key: string, fetcher: () => Promise<T>) {
+    let p = this.settledByKey.get(key)
+    if (!p) this.settledByKey.set(key, (p = this.fetch(key, fetcher).then(() => {}, () => {})))
+    return p
+  }
+
+  clear() {
+    this.entries.clear()
+    this.settledByKey.clear()
   }
 
   subscribe(key: string, fn: Listener) {

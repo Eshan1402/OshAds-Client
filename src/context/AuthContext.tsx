@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { loadDb } from '@/services/api'
 import { authService } from '@/services/authService'
 import { queryClient } from '@/services/queryClient'
@@ -22,9 +22,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Staff get the full dataset, visitors the public catalogue. A rejected cookie signs the user out.
   const signedIn = !!session
+  // A server-rendered page arrives with fresh public data: re-fetching it at once could change the page mid-hydration.
+  const fresh = useRef(typeof window !== 'undefined' && '__OSH_QUERIES__' in window)
   useEffect(() => {
+    const skip = fresh.current && !signedIn
+    fresh.current = false
     loadDb(signedIn ? 'staff' : 'public')
-      .then(() => queryClient.invalidate(''))
+      .then(() => skip || queryClient.invalidate(''))
       .catch((e: { status?: number }) => {
         if (signedIn && e.status === 401) {
           authService.logout()

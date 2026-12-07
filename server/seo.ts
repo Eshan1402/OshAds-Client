@@ -1,7 +1,7 @@
 /**
- * What crawlers get: the built index.html with this URL's own title, description, canonical, social tags,
- * JSON-LD and a plain-HTML version of the page inside #root. React replaces #root on load, so visitors see
- * the normal app; search engines and AI crawlers (which don't run JavaScript) see real, distinct pages.
+ * The head of every page (title, description, canonical, social tags, JSON-LD), plus sitemap.xml and llms.txt.
+ * Public pages' bodies are server-rendered React (src/entry-server.tsx). The plain-HTML "crawl copy" below
+ * is the fallback when that render is unavailable (no SSR build) or fails, so crawlers always get real text.
  */
 import { categories, categoryBySlug } from '../src/data/categories'
 import { isBlogPost, posts } from '../src/data/posts'
@@ -232,7 +232,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
 const FOOTER = `<footer class="crawl-copy">${footerColumns.map(([title, links]) => `<h2>${esc(title)}</h2>${list(links.map(([to, label]) => link(to, label)))}`).join('')}${list(legalLinks.map(([to, label]) => link(to, label)))}<p>${esc(`© ${COMPANY}, ${ADDRESS}`)}</p></footer>`
 
 /** Fills the built index.html for one page. JSON-LD escapes "<" so a name containing "</script>" can't break out. */
-export function renderPage(indexHtml: string, page: Page) {
+export function renderPage(indexHtml: string, page: Page, app?: { html: string; queries: unknown }) {
   const url = SITE + page.path
   const head = [
     page.status === 200 ? `<link rel="canonical" href="${esc(url)}" />` : '',
@@ -246,16 +246,21 @@ export function renderPage(indexHtml: string, page: Page) {
     `<meta property="og:image" content="${esc(page.image ?? `${SITE}/og-image.png`)}" />`,
     page.image ? '' : '<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />',
     ...page.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
-    // The crawler copy stays in the HTML but out of sight while the app loads (React replaces it on mount);
-    // it's the same content the app shows. Without JavaScript it is shown as a plain page.
-    '<style>.crawl-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>',
-    '<noscript><style>.crawl-copy{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;padding:24px}</style></noscript>',
+    // Fallback when the page isn't server-rendered: the crawler copy stays in the HTML but out of sight while the app
+    // loads (React replaces it on mount). Without JavaScript it is shown as a plain page.
+    app ? '' : '<style>.crawl-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>',
+    app ? '' : '<noscript><style>.crawl-copy{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;padding:24px}</style></noscript>',
   ].filter(Boolean)
-  return indexHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
-    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(page.description)}" />`)
-    .replace('</head>', `    ${head.join('\n    ')}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root"><main class="crawl-copy"><h1>${esc(page.h1)}</h1>${page.body}</main>${FOOTER}</div>`)
+  const html = indexHtml
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(page.title)}</title>`)
+    .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${esc(page.description)}" />`)
+    .replace('</head>', () => `    ${head.join('\n    ')}\n  </head>`) // functions: page text may contain $& or $'
+  if (!app) return html.replace('<div id="root"></div>', () => `<div id="root"><main class="crawl-copy"><h1>${esc(page.h1)}</h1>${page.body}</main>${FOOTER}</div>`)
+  // The server-rendered app, with the query results it used so the browser hydrates the same page (src/main.tsx).
+  // The public theme class is set here so the page is styled before any script runs.
+  return html
+    .replace('<html lang="en">', '<html lang="en" class="site">')
+    .replace('<div id="root"></div>', () => `<div id="root">${app.html}</div><script>window.__OSH_QUERIES__=${JSON.stringify(app.queries).replace(/</g, '\\u003c')}</script>`)
 }
 
 /** /llms.txt: a plain map of the site for AI assistants (https://llmstxt.org). */

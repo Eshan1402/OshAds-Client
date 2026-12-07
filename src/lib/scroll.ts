@@ -43,6 +43,8 @@ export function scrollToEl(el: Element) {
  */
 export function startReveal() {
   if (reduceMotion() || !('IntersectionObserver' in window)) return () => {}
+  // What is already on screen (a server-rendered first view) stays as painted; only content further down fades up.
+  document.querySelectorAll('[data-reveal]').forEach((el) => el.getBoundingClientRect().top < innerHeight && el.classList.add('is-in'))
   document.documentElement.classList.add('reveal-on')
   const io = new IntersectionObserver(
     (entries) => {

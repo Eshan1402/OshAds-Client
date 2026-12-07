@@ -73,6 +73,7 @@ function Lightbox({ app, index, onClose, onIndex }: { app: MobileApp; index: num
     return () => window.removeEventListener('keydown', onKey)
   }, [open, go])
 
+  if (typeof document === 'undefined') return null // overlays open only in the browser; none in server-rendered HTML
   return createPortal(
     <AnimatePresence>
       {open && (

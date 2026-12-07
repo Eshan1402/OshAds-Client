@@ -21,5 +21,6 @@ export function useSearchOpen() {
       return () => listeners.delete(cb)
     },
     () => open,
+    () => false, // closed in server-rendered HTML
   )
 }

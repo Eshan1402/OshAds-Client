@@ -25,8 +25,10 @@ export const openCookieSettings = () => window.dispatchEvent(new Event(OPEN_EVEN
  * The server sets or clears the cookie (httpOnly); without it, counting stays cookieless.
  */
 export function CookieConsent() {
-  const [open, setOpen] = useState(() => !readChoice() && !signalsOptOut())
+  // Decided after hydration: the server can't see this browser's choice, and its HTML has no banner.
+  const [open, setOpen] = useState(false)
   useEffect(() => {
+    setOpen(!readChoice() && !signalsOptOut())
     const show = () => setOpen(true)
     window.addEventListener(OPEN_EVENT, show)
     return () => window.removeEventListener(OPEN_EVENT, show)
