@@ -498,6 +498,11 @@ async function staticFile(res: ServerResponse, pathname: string, search = '') {
   if (ssr && !/^\/(dashboard|login)(\/|$)/.test(safe)) {
     try {
       app = await ssr.render(safe + search, { apps, clients: allDocs<Client>('clients').map((c) => ({ id: c.id, name: c.name })) })
+      // A component that threw leaves an empty client-only boundary: crawlers would get no content, so send the crawl copy.
+      if (app.html.includes('<!--$!-->')) {
+        console.error(`Server render of ${safe} hit a component error (logged above); sending the crawl copy instead.`)
+        app = undefined
+      }
     } catch (e) {
       console.error(`Server render failed for ${safe}; sending the crawl copy instead.`, e)
     }

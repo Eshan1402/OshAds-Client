@@ -36,10 +36,10 @@ export function ScreenshotGallery({ app }: { app: MobileApp }) {
               data-cursor="Zoom"
               className="group relative w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl p-4 pb-0 text-left sm:w-[220px]"
               style={{ background: `linear-gradient(165deg, ${app.colors[0]}, ${app.colors[1]})` }}
-              aria-label={`Open screenshot ${i + 1}: ${feature.title}`}
+              aria-label={`Open screenshot ${i + 1}: ${feature?.title ?? app.name}`}
             >
-              <p className="font-display text-[15px] font-bold leading-snug text-white">{feature.title}</p>
-              <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/80">{feature.description}</p>
+              <p className="font-display text-[15px] font-bold leading-snug text-white">{feature?.title ?? app.name}</p>
+              <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/80">{feature?.description}</p>
               <div className="mx-auto mt-4 w-[86%] translate-y-6 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-3">
                 <PhoneFrame>
                   {images[i] ? <img src={images[i]} alt="" width={390} height={844} loading="lazy" className="h-full w-full object-cover" /> : <AppScreen app={app} variant={i} />}
@@ -106,7 +106,7 @@ function Lightbox({ app, index, onClose, onIndex }: { app: MobileApp; index: num
               {app.screenshotImages?.[index!] ? <img src={app.screenshotImages[index!]} width={390} height={844} alt={`Screenshot ${index! + 1}`} className="h-full w-full object-cover" /> : <AppScreen app={app} variant={index!} />}
             </PhoneFrame>
             <p className="mt-4 text-center text-sm font-medium text-white/80">
-              {app.features[index! % app.features.length].title} · {index! + 1} / {count}
+              {app.features[index! % app.features.length]?.title ?? app.name} · {index! + 1} / {count}
             </p>
           </motion.div>
           <button onClick={(e) => { e.stopPropagation(); go(1) }} className="absolute right-2 grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-8" aria-label="Next screenshot">
