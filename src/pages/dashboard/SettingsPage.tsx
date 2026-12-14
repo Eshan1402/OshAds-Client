@@ -35,6 +35,7 @@ const permissionLabels: Record<Permission, string> = {
   'reports:export': 'Export reports',
   'settings:manage': 'Workspace settings',
   'team:manage': 'Manage team & roles',
+  'posts:write': 'Write & publish blog posts',
 }
 
 export default function SettingsPage() {

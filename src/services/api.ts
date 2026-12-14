@@ -1,4 +1,5 @@
 import type { AppNotification, Campaign, Client, MobileApp, SavedReport } from '@/types'
+import type { BlogPost } from '@/data/posts'
 
 /**
  * Transport. Services read from `db`, a local copy loaded from the OshAds server (server/index.ts):
@@ -20,10 +21,11 @@ interface Db {
   clients: Client[]
   notifications: AppNotification[]
   reports: SavedReport[]
+  posts: BlogPost[]
 }
 type Kind = keyof Db
 
-export const db: Db = { apps: [], campaigns: [], clients: [], notifications: [], reports: [] }
+export const db: Db = { apps: [], campaigns: [], clients: [], notifications: [], reports: [], posts: [] }
 
 // Queries made before the first load wait for it; later ones wait for the latest reload.
 let markLoaded: () => void
@@ -39,7 +41,7 @@ let failedScope: 'staff' | 'public' | null = null
 
 /** Fills the local copy without a request: the server renders pages from its own catalogue (src/entry-server.tsx). */
 export function primeDb(data: Partial<Db>) {
-  Object.assign(db, { apps: [], campaigns: [], clients: [], notifications: [], reports: [] }, data)
+  Object.assign(db, { apps: [], campaigns: [], clients: [], notifications: [], reports: [], posts: [] }, data)
   ready = Promise.resolve()
   markLoaded()
 }
@@ -49,7 +51,7 @@ export function loadDb(scope: 'staff' | 'public') {
   const load = (async () => {
     const res = await fetch(scope === 'staff' ? '/api/db' : '/api/public')
     if (!res.ok) throw await errorFrom(res, 'Couldn’t load data from the server. Refresh to try again.')
-    Object.assign(db, { apps: [], campaigns: [], clients: [], notifications: [], reports: [] }, await res.json())
+    Object.assign(db, { apps: [], campaigns: [], clients: [], notifications: [], reports: [], posts: [] }, await res.json())
   })()
   ready = load.then(
     () => (failedScope = null),

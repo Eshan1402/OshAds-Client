@@ -10,7 +10,7 @@ import { campaigns } from '../src/data/campaigns'
 import { clients } from '../src/data/clients'
 import { notifications, savedReports } from '../src/data/notifications'
 
-export const KINDS = ['apps', 'campaigns', 'clients', 'reports', 'notifications'] as const
+export const KINDS = ['apps', 'campaigns', 'clients', 'reports', 'notifications', 'posts'] as const
 export type Kind = (typeof KINDS)[number]
 export type Doc = { id: string } & Record<string, unknown>
 
@@ -68,6 +68,7 @@ const seed: Record<Kind, Doc[]> = {
   clients: clients as unknown as Doc[],
   reports: savedReports as unknown as Doc[],
   notifications: notifications as unknown as Doc[],
+  posts: [],
 }
 
 /** Loads the starter catalogue. Runs on first start, or on demand (admin "Reset demo data"). */
@@ -76,7 +77,7 @@ export function seedDocs(force = false) {
   const insert = sql.prepare('INSERT INTO docs (kind, id, pos, data) VALUES (?, ?, ?, ?)')
   sql.exec('BEGIN')
   try {
-    sql.exec('DELETE FROM docs')
+    sql.exec("DELETE FROM docs WHERE kind != 'posts'") // resetting the demo data never removes written blog posts
     for (const kind of KINDS) seed[kind].forEach((d, i) => insert.run(kind, d.id, i, JSON.stringify(d)))
     sql.exec('COMMIT')
   } catch (e) {

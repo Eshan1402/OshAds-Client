@@ -45,6 +45,8 @@ const AppFormPage = page(() => import('@/pages/dashboard/AppFormPage'))
 const AppManagePage = page(() => import('@/pages/dashboard/AppManagePage'))
 const ClientsPage = page(() => import('@/pages/dashboard/ClientsPage'))
 const ClientFormPage = page(() => import('@/pages/dashboard/ClientFormPage'))
+const PostsPage = page(() => import('@/pages/dashboard/PostsPage'))
+const PostFormPage = page(() => import('@/pages/dashboard/PostFormPage'))
 const ClientDetailPage = page(() => import('@/pages/dashboard/ClientDetailPage'))
 const AnalyticsPage = page(() => import('@/pages/dashboard/AnalyticsPage'))
 const TrafficPage = page(() => import('@/pages/dashboard/TrafficPage'))
@@ -100,6 +102,9 @@ export const routes: RouteObject[] = [
       { path: 'clients/new', element: <ProtectedRoute permission="clients:write"><ClientFormPage /></ProtectedRoute> },
       { path: 'clients/:id', element: <ClientDetailPage /> },
       { path: 'clients/:id/edit', element: <ProtectedRoute permission="clients:write"><ClientFormPage /></ProtectedRoute> },
+      { path: 'blog', element: <PostsPage /> },
+      { path: 'blog/new', element: <ProtectedRoute permission="posts:write"><PostFormPage /></ProtectedRoute> },
+      { path: 'blog/:id/edit', element: <ProtectedRoute permission="posts:write"><PostFormPage /></ProtectedRoute> },
       { path: 'analytics', element: <AnalyticsPage /> },
       { path: 'traffic', element: <TrafficPage /> },
       { path: 'reports', element: <ProtectedRoute permission="reports:export"><ReportsPage /></ProtectedRoute> },

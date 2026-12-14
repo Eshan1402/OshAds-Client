@@ -1,5 +1,8 @@
-/** Server-side login: scrypt password hashes, httpOnly session cookies, role permissions, login throttling. */
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+/**
+ * Server-side login: scrypt password hashes, signed JWT sessions in an httpOnly cookie, role permissions, login throttling.
+ * Each JWT names its session (jti); the session row is what logout deletes, so a signed-out token stops working at once.
+ */
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import { rolePermissions, users as starterUsers } from '../src/data/users'
 import type { Permission, User } from '../src/types'
@@ -25,6 +28,45 @@ export function verifyPassword(password: string, stored: string) {
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist.
 const DUMMY_HASH = hashPassword(randomBytes(16).toString('hex'))
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+
+// HS256 key. Without JWT_SECRET a random one is made per start, which signs everyone out on every restart.
+const JWT_SECRET = (() => {
+  const s = process.env.JWT_SECRET ?? ''
+  if (s.length >= 32) return s
+  if (s) throw new Error('JWT_SECRET must be at least 32 characters.')
+  console.warn('JWT_SECRET is not set: using a temporary key, so staff are signed out whenever the server restarts.')
+  return randomBytes(32).toString('hex')
+})()
+
+interface Claims { sub: string; jti: string; iat: number; exp: number }
+const b64 = (v: object) => Buffer.from(JSON.stringify(v)).toString('base64url')
+const hmac = (data: string) => createHmac('sha256', JWT_SECRET).update(data).digest('base64url')
+const parse = (part: string) => {
+  try {
+    return JSON.parse(Buffer.from(part, 'base64url').toString()) as Record<string, unknown>
+  } catch {
+    return null
+  }
+}
+
+export function signJwt(claims: Claims) {
+  const data = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(claims)}`
+  return `${data}.${hmac(data)}`
+}
+
+/** The claims of a token this server signed and that hasn't expired, else null. Only HS256 is accepted, never "none". */
+export function verifyJwt(token: string): Claims | null {
+  const parts = token.split('.')
+  if (parts.length !== 3) return null
+  const [h, p, sig] = parts
+  if (parse(h)?.alg !== 'HS256') return null
+  const want = Buffer.from(hmac(`${h}.${p}`))
+  const got = Buffer.from(sig)
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null
+  const c = parse(p)
+  if (!c || typeof c.sub !== 'string' || typeof c.jti !== 'string' || typeof c.exp !== 'number' || c.exp * 1000 <= Date.now()) return null
+  return c as unknown as Claims
+}
 
 /** Creates the starter team on an empty database, all with SEED_PASSWORD. */
 export function seedUsers() {
@@ -60,10 +102,11 @@ export function login(email: string, password: string, remember: boolean) {
 }
 
 export function startSession(userId: string, user: User, remember: boolean) {
-  const token = randomBytes(32).toString('base64url')
+  const jti = randomBytes(16).toString('base64url')
   const expiresAt = Date.now() + (remember ? SESSION_HOURS_REMEMBERED : SESSION_HOURS) * 3600_000
   sql.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now())
-  sql.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(sha(token), userId, expiresAt)
+  sql.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(sha(jti), userId, expiresAt)
+  const token = signJwt({ sub: userId, jti, iat: Math.floor(Date.now() / 1000), exp: Math.floor(expiresAt / 1000) })
   return { token, expiresAt, remember, user }
 }
 
@@ -84,18 +127,21 @@ function sessionToken(req: IncomingMessage) {
   return match?.[1]
 }
 
+/** The signed-in user: the JWT must be valid and its session not signed out. The user is read fresh, so role changes apply at once. */
 export function currentSession(req: IncomingMessage) {
   const token = sessionToken(req)
-  if (!token) return null
+  const claims = token ? verifyJwt(token) : null
+  if (!claims) return null
   const row = sql
-    .prepare('SELECT u.data, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?')
-    .get(sha(token), Date.now()) as { data: string; expires_at: number } | undefined
+    .prepare('SELECT u.data, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.user_id = ? AND s.expires_at > ?')
+    .get(sha(claims.jti), claims.sub, Date.now()) as { data: string; expires_at: number } | undefined
   return row ? { user: JSON.parse(row.data) as User, expiresAt: row.expires_at } : null
 }
 
 export function logout(req: IncomingMessage) {
   const token = sessionToken(req)
-  if (token) sql.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha(token))
+  const claims = token ? verifyJwt(token) : null
+  if (claims) sql.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha(claims.jti))
 }
 
 export const can = (user: User | null | undefined, p: Permission) => !!user && rolePermissions[user.role].includes(p)

@@ -30,6 +30,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { campaignRunning, recommend } from '../src/lib/recommend'
 import { AGE_GATED } from '../src/data/apps'
 import { LEAD_INTERESTS } from '../src/data/leads'
+import { postProblems, type BlogPost } from '../src/data/posts'
 import type { Campaign, CategorySlug, Client, MobileApp, Permission } from '../src/types'
 import * as auth from './auth'
 import * as google from './google'
@@ -38,7 +39,7 @@ import { bundle, campaignStats, liveVisitors } from './analytics'
 import { appTrends, blogTrending, cleanSource, recordEvent, stats, visitOf } from './events'
 import * as rewards from './rewards'
 import { limiter } from './limit'
-import { hostMedia, llmsTxt, pageFor, REDIRECTS, renderPage, sitemapXml } from './seo'
+import { hostMedia, llmsTxt, pageFor, REDIRECTS, renderPage, setCustomPosts, sitemapXml } from './seo'
 
 const PORT = Number(process.env.PORT ?? 8788)
 const STATS_TOKEN = process.env.STATS_TOKEN ?? ''
@@ -56,7 +57,11 @@ const WRITE_PERMISSION: Record<Kind, Permission> = {
   clients: 'clients:write',
   reports: 'reports:export',
   notifications: 'analytics:read',
+  posts: 'posts:write',
 }
+
+/** Dashboard posts visitors may read; drafts stay in the dashboard. */
+const publishedPosts = () => allDocs<BlogPost>('posts').filter((p) => p.status === 'published')
 
 class HttpError extends Error {
   constructor(public status: number, message: string) {
@@ -278,7 +283,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   if (method === 'GET' && pathname === '/api/public') {
     const apps = listed()
     const clients = allDocs<Client>('clients').map((c) => ({ id: c.id, name: c.name }))
-    return send(res, 200, { apps, clients })
+    return send(res, 200, { apps, clients, posts: publishedPosts() })
   }
 
   if (method === 'GET' && pathname === '/api/blog/trending') return send(res, 200, blogTrending())
@@ -390,6 +395,16 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
       delete doc.promoted // computed from campaigns on every load; storing it would keep an ended campaign featured
       doc.updatedAt = new Date().toISOString().slice(0, 10) // the sitemap's lastmod tells search engines which listings changed
     }
+    if (kind === 'posts') {
+      // Only the known fields are kept; author and updatedAt come from the server, not the browser.
+      const p = doc as Partial<BlogPost>
+      const others = allDocs<BlogPost>('posts')
+      const problem = Object.values(postProblems(p, others))[0]
+      if (problem) throw new HttpError(others.some((x) => x.slug === p.slug && x.id !== id) ? 409 : 400, problem)
+      const clean: BlogPost = { id, slug: p.slug!, title: p.title!.trim(), excerpt: p.excerpt!.trim(), category: p.category!, date: p.date!, body: p.body!.trim(), status: p.status!, author: editor.name, updatedAt: new Date().toISOString() }
+      for (const k of Object.keys(doc)) delete doc[k]
+      Object.assign(doc, clean)
+    }
     if (kind === 'campaigns') {
       const link = (doc.tracking as { trackingUrl?: unknown } | undefined)?.trackingUrl
       if (link !== undefined && link !== '' && !isWebUrl(link)) throw new HttpError(400, 'Tracking URL must be a web address starting with https://')
@@ -398,6 +413,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
     if (putDoc(kind, doc, url.searchParams.get('create') === '1') === 'exists') throw new HttpError(409, 'That ID is already taken. Try again.')
     if (kind !== 'notifications') logChanges(editor.name, kind, before, doc) // the master sheet's change history
     catalogueCache = null // a saved app or campaign shows on the site straight away
+    if (kind === 'posts') setCustomPosts(allDocs<BlogPost>('posts')) // the post's page, sitemap and llms.txt update at once
     return send(res, 200, doc)
   }
 
@@ -497,7 +513,7 @@ async function staticFile(res: ServerResponse, pathname: string, search = '') {
   let app: Awaited<ReturnType<Ssr['render']>> | undefined
   if (ssr && !/^\/(dashboard|login)(\/|$)/.test(safe)) {
     try {
-      app = await ssr.render(safe + search, { apps, clients: allDocs<Client>('clients').map((c) => ({ id: c.id, name: c.name })) })
+      app = await ssr.render(safe + search, { apps, clients: allDocs<Client>('clients').map((c) => ({ id: c.id, name: c.name })), posts: publishedPosts() })
       // A component that threw leaves an empty client-only boundary: crawlers would get no content, so send the crawl copy.
       if (app.html.includes('<!--$!-->')) {
         console.error(`Server render of ${safe} hit a component error (logged above); sending the crawl copy instead.`)
@@ -512,6 +528,7 @@ async function staticFile(res: ServerResponse, pathname: string, search = '') {
 }
 
 seedDocs()
+setCustomPosts(allDocs<BlogPost>('posts'))
 // CPI was folded into CPA (both pay per confirmed install); move stored campaigns over once.
 for (const c of allDocs<Campaign>('campaigns')) if ((c.payoutModel as string) === 'CPI') putDoc('campaigns', { ...c, payoutModel: 'CPA' } as never)
 auth.seedUsers()

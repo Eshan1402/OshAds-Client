@@ -1,6 +1,7 @@
 import { Cpu, Flame, Gamepad2, Globe2, Newspaper, ShieldCheck, Smartphone, TrendingUp, Wallet } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { blogCategories, isBlogPost, postCategories, posts, readMinutes, type Post, type PostCategory } from '@/data/posts'
+import { blogCategories, isBlogPost, postCategories, readMinutes, type Post, type PostCategory } from '@/data/posts'
+import { usePosts } from '@/services/postsService'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { TITLES } from '@/lib/meta'
 import { useQuery } from '@/hooks/useQuery'
@@ -12,7 +13,6 @@ import { Accent, Container, PageHeader, Panel } from '@/components/site/Site'
 
 const ICONS = { world: Globe2, tech: Cpu, gaming: Gamepad2, trending: TrendingUp, safety: ShieldCheck, money: Wallet, guides: Smartphone, games: Newspaper }
 const nameOf = (c: PostCategory) => postCategories.find((p) => p.slug === c)!.name
-const newest = posts.filter(isBlogPost).sort((a, b) => b.date.localeCompare(a.date))
 const filters = postCategories.filter((c) => blogCategories.includes(c.slug))
 
 
@@ -34,6 +34,7 @@ function PostCard({ post }: { post: Post }) {
 export default function BlogPage() {
   useDocumentTitle(TITLES['/blog'])
   const [params, setParams] = useSearchParams()
+  const newest = usePosts().filter(isBlogPost)
   const category = params.get('category')
   const active = filters.some((c) => c.slug === category) ? (category as PostCategory) : null
   const shown = active ? newest.filter((p) => p.category === active) : newest

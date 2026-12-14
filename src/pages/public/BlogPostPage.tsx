@@ -1,7 +1,8 @@
 import { ArrowLeft, FileX } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { isBlogPost, postCategories, posts, readMinutes } from '@/data/posts'
+import { isBlogPost, postCategories, readMinutes } from '@/data/posts'
+import { usePosts } from '@/services/postsService'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { NOT_FOUND_TITLE, postTitle } from '@/lib/meta'
 import { formatDate } from '@/utils/format'
@@ -13,6 +14,7 @@ import { Container, Panel } from '@/components/site/Site'
 
 export default function BlogPostPage() {
   const { slug } = useParams()
+  const posts = usePosts()
   const post = posts.find((p) => p.slug === slug)
   useDocumentTitle(post ? postTitle(post.title) : NOT_FOUND_TITLE)
   useEffect(() => {

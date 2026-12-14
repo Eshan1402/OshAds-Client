@@ -172,6 +172,7 @@ export type Permission =
   | 'reports:export'
   | 'settings:manage'
   | 'team:manage'
+  | 'posts:write'
 
 export interface User {
   id: ID

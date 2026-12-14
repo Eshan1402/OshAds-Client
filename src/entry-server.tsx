@@ -12,8 +12,9 @@ import { routes } from './routes'
 import { primeDb } from './services/api'
 import { queryClient, type Dehydrated } from './services/queryClient'
 import type { Client, MobileApp } from './types'
+import type { BlogPost } from './data/posts'
 
-type Catalogue = { apps: MobileApp[]; clients: Array<Pick<Client, 'id' | 'name'>> }
+type Catalogue = { apps: MobileApp[]; clients: Array<Pick<Client, 'id' | 'name'>>; posts: BlogPost[] }
 
 // One render at a time: the catalogue copy and the query cache are module state shared by every request.
 let queue: Promise<unknown> = Promise.resolve()

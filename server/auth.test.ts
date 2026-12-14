@@ -25,6 +25,23 @@ test('login succeeds only with the right password, and issues a session the serv
   assert.equal(auth.currentSession(req), null)
 })
 
+test('sessions are signed JWTs: tampered, unsigned or expired tokens are refused', () => {
+  auth.seedUsers()
+  const s = auth.login('shobhit@oshads.com', 'correct-horse-battery', false)!
+  const reqWith = (t: string) => ({ headers: { cookie: `sid=${t}` } }) as never
+  assert.equal(s.token.split('.').length, 3)
+  const [h, p, sig] = s.token.split('.')
+  const claims = JSON.parse(Buffer.from(p, 'base64url').toString())
+  const forged = Buffer.from(JSON.stringify({ ...claims, sub: 'u_someone_else' })).toString('base64url')
+  assert.equal(auth.currentSession(reqWith(`${h}.${forged}.${sig}`)), null) // changed claims break the signature
+  const none = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url')
+  assert.equal(auth.currentSession(reqWith(`${none}.${p}.`)), null) // "alg: none" is never accepted
+  const expired = auth.signJwt({ ...claims, exp: Math.floor(Date.now() / 1000) - 1 })
+  assert.equal(auth.currentSession(reqWith(expired)), null)
+  assert.equal(auth.currentSession(reqWith('not-a-jwt')), null)
+  assert.equal(auth.currentSession(reqWith(s.token))?.user.email, 'shobhit@oshads.com')
+})
+
 test('roles gate writes', () => {
   const analyst = { id: 'u', name: '', email: '', role: 'analyst', title: '', avatarColor: '' } as const
   assert.equal(auth.can(analyst, 'analytics:read'), true)

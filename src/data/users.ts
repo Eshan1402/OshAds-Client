@@ -6,8 +6,8 @@ export const users: User[] = [
 ]
 
 export const rolePermissions: Record<Role, Permission[]> = {
-  admin: ['analytics:read', 'campaigns:write', 'apps:write', 'clients:write', 'reports:export', 'settings:manage', 'team:manage'],
-  manager: ['analytics:read', 'campaigns:write', 'apps:write', 'clients:write', 'reports:export'],
+  admin: ['analytics:read', 'campaigns:write', 'apps:write', 'clients:write', 'reports:export', 'settings:manage', 'team:manage', 'posts:write'],
+  manager: ['analytics:read', 'campaigns:write', 'apps:write', 'clients:write', 'reports:export', 'posts:write'],
   analyst: ['analytics:read', 'reports:export'],
 }
 

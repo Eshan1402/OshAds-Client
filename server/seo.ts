@@ -5,7 +5,7 @@
  */
 import { categories, categoryBySlug } from '../src/data/categories'
 import { appTitle, categoryTitle, gameHeading, gameTitle, NOT_FOUND_TITLE, postTitle, TITLES } from '../src/lib/meta'
-import { isBlogPost, posts } from '../src/data/posts'
+import { isBlogPost, withCustomPosts, type BlogPost } from '../src/data/posts'
 import { categoryGuides } from '../src/data/categoryGuides'
 import { gameById, games, type GameInfo } from '../src/data/games'
 import { COST_UNVERIFIED, INSTALL_DISCLOSURE, REWARD_DISCLOSURE } from '../src/data/apps'
@@ -13,6 +13,11 @@ import { footerColumns, legalLinks } from '../src/data/footer'
 import { ADDRESS, COMPANY, legalPages, published } from '../src/data/legal'
 import { createHash } from 'node:crypto'
 import type { MobileApp } from '../src/types'
+
+// Posts written in the dashboard (server/index.ts keeps this current); drafts are filtered out by withCustomPosts.
+let customPosts: BlogPost[] = []
+export const setCustomPosts = (list: BlogPost[]) => void (customPosts = list)
+const allPosts = () => withCustomPosts(customPosts)
 
 const SITE = (process.env.SITE_URL ?? 'https://click.oshads.com').replace(/\/$/, '')
 const NAME = 'OshAds'
@@ -114,9 +119,9 @@ const STATIC: Record<string, Omit<Page, 'path' | 'status' | 'jsonLd' | 'body'> &
     title: TITLES['/games'],
     h1: 'Free online games, no download.',
     description: 'Play 7 free browser games on phone or computer: Snake, Bubble Shooter, Block Puzzle, Word Search, Color Sort, Memory Match and Farm Stand. No sign-up.',
-    body: () => games.map((g) => `<h2>${link(`/games/${g.id}`, g.name)}</h2><p>${esc(g.about)}</p><p>${esc(`How to play: ${g.how}`)}</p>`).join('') + `<h2>Tips</h2>${list(posts.filter((p) => p.category === 'games').map((p) => link(`/blog/${p.slug}`, p.title)))}`,
+    body: () => games.map((g) => `<h2>${link(`/games/${g.id}`, g.name)}</h2><p>${esc(g.about)}</p><p>${esc(`How to play: ${g.how}`)}</p>`).join('') + `<h2>Tips</h2>${list(allPosts().filter((p) => p.category === 'games').map((p) => link(`/blog/${p.slug}`, p.title)))}`,
   },
-  '/blog': { title: TITLES['/blog'], h1: 'What’s new in the world, in plain words.', description: 'The latest world news, technology, gaming and trending stories, explained in plain words with sources named. New posts every week.', body: () => list(posts.filter(isBlogPost).map((p) => `${link(`/blog/${p.slug}`, p.title)}: ${esc(p.excerpt)}`)) },
+  '/blog': { title: TITLES['/blog'], h1: 'What’s new in the world, in plain words.', description: 'The latest world news, technology, gaming and trending stories, explained in plain words with sources named. New posts every week.', body: () => list(allPosts().filter(isBlogPost).map((p) => `${link(`/blog/${p.slug}`, p.title)}: ${esc(p.excerpt)}`)) },
   '/about': {
     title: TITLES['/about'],
     h1: 'About OshAds',
@@ -169,7 +174,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
       title: TITLES['/'],
       h1: 'Discover apps. Play games. Earn rewards.',
       description: DESCRIPTIONS['/'],
-      body: `<p>${esc(DEFAULT_DESC)}</p><p>${esc('OshAds is free for you. App makers pay us for listings and installs. Every listing is checked against our')} ${link('/how-we-review', '4 checks')} first. ${link('/disclosure', 'How we make money')}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(posts.filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
+      body: `<p>${esc(DEFAULT_DESC)}</p><p>${esc('OshAds is free for you. App makers pay us for listings and installs. Every listing is checked against our')} ${link('/how-we-review', '4 checks')} first. ${link('/disclosure', 'How we make money')}</p><h2>Categories</h2>${list(categories.map((c) => link(`/categories/${c.slug}`, c.name)))}<h2>Apps</h2>${list(featured.map(appItem))}<h2>Free games</h2>${list(games.map((g) => link(`/games/${g.id}`, `${g.name}: ${g.blurb}`)))}<h2>From the blog</h2>${list(allPosts().filter(isBlogPost).map((p) => link(`/blog/${p.slug}`, p.title)))}`,
       jsonLd: [
         { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/favicon.svg`, slogan: 'Driven by results' },
         { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
@@ -233,7 +238,7 @@ export function pageFor(rawPath: string, apps: MobileApp[]): Page {
     }
   }
   if (section === 'blog' && slug) {
-    const post = posts.find((p) => p.slug === slug)
+    const post = allPosts().find((p) => p.slug === slug)
     if (!post) return notFound
     return {
       ...base,
@@ -301,7 +306,7 @@ export function llmsTxt(apps: MobileApp[]) {
     ...games.map((g) => `- [${g.name}](${SITE}/games/${g.id}): ${g.about}`),
     '',
     '## Blog',
-    ...posts.filter(isBlogPost).map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.excerpt}`),
+    ...allPosts().filter(isBlogPost).map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.excerpt}`),
     '',
     '## Apps',
     ...live.map((a) => `- [${a.name}](${SITE}/app/${a.slug}): ${a.tagline}`),
@@ -322,7 +327,7 @@ export function sitemapXml(apps: MobileApp[]) {
     ...['/', '/about', '/blog', '/brands', '/categories', '/explore', '/games', '/rewards', '/trending', ...Object.keys(legalPages)].map((p) => [p, undefined] as const),
     ...categories.filter((c) => !emptyCategory(c.slug, live)).map((c) => [`/categories/${c.slug}`, undefined] as const),
     ...games.map((g) => [`/games/${g.id}`, undefined] as const),
-    ...posts.map((p) => [`/blog/${p.slug}`, p.date] as const),
+    ...allPosts().map((p) => [`/blog/${p.slug}`, p.date] as const),
     ...live.map((a) => [`/app/${a.slug}`, a.updatedAt?.slice(0, 10) || undefined] as const),
   ])
   const entry = ([loc, mod]: [string, string | undefined]) => `  <url><loc>${esc(SITE + loc)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}</url>`

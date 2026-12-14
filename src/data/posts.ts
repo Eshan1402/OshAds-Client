@@ -34,6 +34,39 @@ export const isBlogPost = (p: Post) => blogCategories.includes(p.category)
 /** Reading time at about 200 words a minute. */
 export const readMinutes = (p: Post) => Math.max(1, Math.round(p.body.split(/\s+/).length / 200))
 
+/** A post written in the dashboard. Drafts stay private; published ones are listed with the posts below. */
+export interface BlogPost extends Post {
+  id: string
+  status: 'draft' | 'published'
+  author: string
+  updatedAt: string
+}
+
+export const POST_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/** What's wrong with a dashboard post, field by field (empty when it can be saved). Used by the editor and the server. */
+export function postProblems(p: Partial<BlogPost>, others: Array<Pick<BlogPost, 'slug'> & { id?: string }> = []) {
+  const e: Partial<Record<keyof BlogPost, string>> = {}
+  const len = (v: unknown) => (typeof v === 'string' ? v.trim().length : 0)
+  if (len(p.title) < 5 || len(p.title) > 140) e.title = 'Write a title of 5 to 140 characters.'
+  if (typeof p.slug !== 'string' || !POST_SLUG.test(p.slug) || p.slug.length > 80) e.slug = 'Use lowercase letters, numbers and dashes, up to 80 characters.'
+  else if (posts.some((x) => x.slug === p.slug) || others.some((x) => x.slug === p.slug && x.id !== p.id)) e.slug = 'Another post already uses this web address.'
+  if (len(p.excerpt) < 20 || len(p.excerpt) > 300) e.excerpt = 'Write a summary of 20 to 300 characters.'
+  if (len(p.body) < 100 || len(p.body) > 100_000) e.body = 'The article needs at least 100 characters.'
+  if (!postCategories.some((c) => c.slug === p.category)) e.category = 'Pick a category.'
+  if (typeof p.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(p.date) || Number.isNaN(Date.parse(p.date))) e.date = 'Pick a date.'
+  if (p.status !== 'draft' && p.status !== 'published') e.status = 'Choose draft or published.'
+  return e
+}
+
+/** Every post visitors can read: the ones below plus published dashboard posts, newest first. */
+export function withCustomPosts(custom: BlogPost[]): Post[] {
+  const mine = custom
+    .filter((p) => p.status === 'published' && !posts.some((x) => x.slug === p.slug))
+    .map(({ slug, title, excerpt, category, date, body }) => ({ slug, title, excerpt, category, date, body }))
+  return [...mine, ...posts].sort((a, b) => b.date.localeCompare(a.date))
+}
+
 export const posts: Post[] = [
   {
     slug: 'google-ai-training-opt-out-search-history',

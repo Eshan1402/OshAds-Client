@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { gameById, games } from '@/data/games'
-import { posts } from '@/data/posts'
+import { usePosts } from '@/services/postsService'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { gameHeading, gameTitle, TITLES } from '@/lib/meta'
 import { PageTransition } from '@/components/layout/PageTransition'
@@ -13,6 +13,7 @@ export default function GamesPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const game = gameById(id)
+  const posts = usePosts()
   useDocumentTitle(game ? gameTitle(game.name) : TITLES['/games'])
   if (id && !game) return <NotFoundPage />
   const tips = posts.filter((p) => p.category === 'games')

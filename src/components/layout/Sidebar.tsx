@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { AppWindow, BarChart3, Building2, ChevronDown, ChevronsLeft, FileBarChart, Gift, LayoutDashboard, LogOut, Megaphone, Radio, Settings, Sheet, X } from 'lucide-react'
+import { AppWindow, BarChart3, Building2, ChevronDown, ChevronsLeft, FileBarChart, Gift, LayoutDashboard, LogOut, Megaphone, Newspaper, Radio, Settings, Sheet, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -50,6 +50,13 @@ const nav: NavItem[] = [
     children: [
       { to: '/dashboard/clients', label: 'All clients' },
       { to: '/dashboard/clients/new', label: 'Add client', permission: 'clients:write' },
+    ],
+  },
+  {
+    label: 'Blog', icon: <Newspaper />, match: '/dashboard/blog',
+    children: [
+      { to: '/dashboard/blog', label: 'All posts' },
+      { to: '/dashboard/blog/new', label: 'Write a post', permission: 'posts:write' },
     ],
   },
   {
