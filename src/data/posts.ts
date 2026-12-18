@@ -69,6 +69,164 @@ export function withCustomPosts(custom: BlogPost[]): Post[] {
 
 export const posts: Post[] = [
   {
+    slug: 'avengers-doomsday-release-date-cast-runtime-india',
+    title: 'Avengers: Doomsday: release date, cast, runtime and how to watch it in India',
+    excerpt: 'Avengers: Doomsday is in cinemas now. Release date in India and the US, the cast, the runtime, and which screen format to book.',
+    category: 'trending',
+    date: '2026-12-18',
+    body: `Avengers: Doomsday, the first Avengers film since Endgame in 2019, is finally in cinemas. It had its world premiere at the Intuit Dome in Los Angeles on December 14, 2026, and opened in the United States on December 18. Here is what you need to know before you book.
+
+## When did Avengers: Doomsday release?
+
+- **United States:** December 18, 2026.
+- **India:** ticketing listings put the Indian release on December 17, 2026, a day before the US, in English, Hindi, Tamil and Telugu.
+- **Other countries:** the UK and many other international markets opened earlier in the week.
+
+The film was first planned for May 2026 before Marvel moved it to this December slot.
+
+## Who is in the cast?
+
+Anthony and Joe Russo, who made Infinity War and Endgame, are back as directors. The biggest headline is Robert Downey Jr., who returns to Marvel not as Iron Man but as the villain, Victor von Doom, also called Doctor Doom.
+
+Other confirmed cast members include:
+
+- Chris Evans as Steve Rogers, Chris Hemsworth as Thor and Paul Rudd as Ant-Man.
+- Anthony Mackie as Sam Wilson, the new Captain America, and Florence Pugh as Yelena Belova.
+- The Fantastic Four: Pedro Pascal, Vanessa Kirby, Joseph Quinn and Ebon Moss-Bachrach.
+- X-Men veterans including Ian McKellen, Patrick Stewart, James Marsden, Alan Cumming, Rebecca Romijn, Kelsey Grammer and Channing Tatum.
+- Tom Hiddleston as Loki, Sebastian Stan, Simu Liu, Letitia Wright and many more.
+
+## What is the story about?
+
+Without spoilers: Doom triggers the collapse of the multiverse, and members of the Avengers, the Fantastic Four and the X-Men team up to try to save their worlds. It is the 39th Marvel Cinematic Universe film and sets up the end of the Multiverse Saga.
+
+## How long is Avengers: Doomsday?
+
+About two and a half hours. Listings give a runtime of around 150 minutes, including the credits.
+
+## Is it in IMAX in India?
+
+This is the most confusing part of booking. Dune: Part Three secured IMAX screens for the same weekend, so reports say Doomsday is not playing in IMAX at launch in the US, and Indian listings have shown the same. Look instead for Disney's premium "Infinity Vision" screens, 4DX, ScreenX or Dolby formats, and check the format on BookMyShow or District before you pay. [Infinity Vision matters for the ending](/blog/avengers-doomsday-post-credits-scene-infinity-vision).
+
+## What comes next?
+
+The story continues in Avengers: Secret Wars, set for December 17, 2027.
+
+## Frequently asked questions
+
+When is Avengers: Doomsday releasing in India? Indian ticketing listings show December 17, 2026, a day before the US release on December 18.
+
+Who plays Doctor Doom in Avengers: Doomsday? Robert Downey Jr., who previously played Tony Stark, plays Victor von Doom.
+
+How long is Avengers: Doomsday? About two and a half hours, roughly 150 minutes.
+
+Is Avengers: Doomsday on OTT? Not yet. No streaming date has been announced. See [when it is likely to stream](/blog/avengers-doomsday-ott-release-date).
+
+Sources: Marvel's official film page, Disney+ and Wikipedia's film entry, with release and format details as reported by Rotten Tomatoes, Space.com and Polygon.`,
+  },
+  {
+    slug: 'avengers-doomsday-post-credits-scene-infinity-vision',
+    title: 'Does Avengers: Doomsday have a post-credits scene? Why your screen format matters',
+    excerpt: 'Should you stay after the Avengers: Doomsday credits? Why the final scene reportedly plays only in Infinity Vision. No spoilers.',
+    category: 'trending',
+    date: '2026-12-18',
+    body: `It is the first thing every Marvel fan asks: do I stay after the credits? For Avengers: Doomsday the answer has an unusual twist, and it depends on which screen you book. This article has no spoilers about what the scenes show.
+
+## Is there a post-credits scene?
+
+Yes, but reportedly not the same one everywhere. According to multiple reports from opening week, standard screenings include an extra scene during the credits, while the final scene after the credits plays only in Disney's premium Infinity Vision screenings.
+
+Marvel has not officially confirmed how many scenes there are, how long they run or what they show, so treat early counts online with care.
+
+## What is Infinity Vision?
+
+Infinity Vision is a premium-format label Disney announced in 2026 for large, high-quality screens certified to show its biggest films. It is not the same as IMAX. Because Dune: Part Three took IMAX screens for the same weekend, Infinity Vision is the premium option most cinemas are offering for Doomsday at launch.
+
+## Should you stay until the end?
+
+Yes. Even in a standard screening, stay through the credits for the scene that plays partway through. If seeing the very last scene matters to you, book a screening marked Infinity Vision and check the format on BookMyShow or District before you pay.
+
+## Frequently asked questions
+
+How many post-credits scenes are in Avengers: Doomsday? Marvel has not confirmed a number. Reports say standard screenings have one scene during the credits, and the final scene is only in Infinity Vision screenings.
+
+Is the Avengers: Doomsday post-credits scene only in Infinity Vision? Reports say the final scene after the credits plays only in Infinity Vision screenings. Marvel has not officially detailed this.
+
+Is Avengers: Doomsday in IMAX? Not at launch. Dune: Part Three secured the IMAX screens for the same weekend, according to Polygon.
+
+Related: [release date, cast and runtime](/blog/avengers-doomsday-release-date-cast-runtime-india), and [what critics said](/blog/avengers-doomsday-reviews).
+
+Sources: opening-week reports collected by TechRadar and other outlets, Polygon on IMAX screens, and Disney's Infinity Vision announcement.`,
+  },
+  {
+    slug: 'avengers-doomsday-reviews',
+    title: 'Avengers: Doomsday reviews: why critics are split, and what they praise',
+    excerpt: 'Avengers: Doomsday has the most mixed reviews of any Avengers film. What critics liked, what they did not, and the box office so far.',
+    category: 'trending',
+    date: '2026-12-18',
+    body: `Avengers: Doomsday arrived with sky-high expectations, and the first reviews have been far more divided than for any earlier Avengers film. Here is a spoiler-free summary of what critics said.
+
+## What critics liked
+
+The clearest point of agreement is Robert Downey Jr. Critics have widely praised his turn as Doctor Doom, calling it the strongest part of the film. Many also enjoyed seeing the Avengers, the Fantastic Four and veteran X-Men actors share the screen.
+
+## What critics did not like
+
+The most common complaints are that the film is overstuffed and messy, with too many characters, and that it leans heavily on fan service and set-ups for the next film. The BBC described reviews as panning the reunion, and CBC summed up the reaction as most critics agreeing the franchise is tired.
+
+## What is its Rotten Tomatoes score?
+
+Its score has been low and moving through opening week. Variety reported on December 16 that it had dropped to 45%, the lowest critics' score of any Marvel Cinematic Universe film. Scores change as more reviews arrive, so check Rotten Tomatoes for the latest figure. Director Joe Russo responded by asking fans to see the film and form their own opinion.
+
+## Has it hurt the box office?
+
+Not so far. Advance ticket sales were among the biggest ever, and reports say the film set a record for the biggest preview night in North America. Before release, Deadline tracked a US opening of more than $300 million. Final opening-weekend figures were not in at the time of writing.
+
+## Frequently asked questions
+
+Is Avengers: Doomsday good? Reviews are mixed. Critics praise Robert Downey Jr. as Doctor Doom but say the film is overstuffed. Audience reactions are more positive than critics' so far.
+
+What is the Avengers: Doomsday Rotten Tomatoes score? Variety reported 45% on December 16, the lowest for any MCU film. The score is still changing as reviews come in.
+
+Related: [release date, cast and runtime](/blog/avengers-doomsday-release-date-cast-runtime-india).
+
+Sources: Variety, BBC, CBC and Entertainment Weekly review coverage, Deadline box office tracking.`,
+  },
+  {
+    slug: 'avengers-doomsday-ott-release-date',
+    title: 'Avengers: Doomsday OTT release date: when will it stream on JioHotstar and Disney+?',
+    excerpt: 'Avengers: Doomsday is only in cinemas. When it may reach Disney+ and JioHotstar, and why "full movie download" links are a trap.',
+    category: 'trending',
+    date: '2026-12-18',
+    body: `Avengers: Doomsday is only in cinemas for now, and one of the most searched questions this week is when it will stream at home. Here is what is confirmed and what is not.
+
+## Is Avengers: Doomsday on OTT?
+
+Not yet. Disney has not announced a streaming date. The film will come to Disney+, which streams Marvel films worldwide. In India, Disney's films stream on JioHotstar, so that is where it is expected to land, but no date has been confirmed.
+
+## When will it probably stream?
+
+Based on recent Marvel releases, a guess is possible. Recent Marvel Cinematic Universe films have reached Disney+ roughly three to four months after they opened in cinemas. That would point to around March or April 2027 for Doomsday. It may be available to rent or buy digitally before that. Treat any exact date you see online as a guess until Disney announces it.
+
+## Watch out for fake "Doomsday download" links
+
+Big film releases bring a wave of scams. Sites, Telegram channels and apps offering "Avengers Doomsday full movie download", "HD print" or an "OTT APK" are illegal copies at best. At worst they install malware that steals passwords and banking details, or push you to subscription traps. The film is not legally available to stream or download anywhere yet.
+
+Before you install any app that promises free films, run through our [checklist for checking an app is safe](/blog/check-app-safe-before-install). And if you want something to do while you wait, try our [free games, no download needed](/games).
+
+## Frequently asked questions
+
+When will Avengers: Doomsday release on OTT? No date has been announced. Recent Marvel films have reached Disney+ about three to four months after cinemas, which suggests early 2027.
+
+Which OTT platform will stream Avengers: Doomsday in India? It is expected on JioHotstar, which streams Disney's films in India. This has not been officially confirmed.
+
+Is Avengers: Doomsday available to download? No. Any "full movie download" link right now is an illegal copy and may contain malware.
+
+Related: [release date, cast and runtime](/blog/avengers-doomsday-release-date-cast-runtime-india).
+
+Sources: Disney+ and Marvel's official film page, Disney's recent release history for Marvel films.`,
+  },
+  {
     slug: 'google-ai-training-opt-out-search-history',
     title: 'Google now lets you keep your Search history and still opt out of AI training',
     excerpt: 'A new Google setting separates the two: keep Search, Maps and Shopping history on, but stop it training Google’s AI. What changed and where to find it.',
